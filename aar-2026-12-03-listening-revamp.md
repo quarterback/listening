@@ -60,3 +60,11 @@
 - The section nav now hides below 940 pixels, so the bar stays on one line. The page name no longer wraps.
 - Below 480 pixels, song rows put plays and Watch on a second line, and genre pairs stack the year above the names.
 - Checked at 320x568, 390x844, 844x390, 768x1024, 1024x768, 1440x900 and 1920x1080: nothing runs past the screen edge.
+
+## Follow-up: Video Music Cube (same day)
+**Instruction:** "can you put a logo on it and call it video music cube (vmc)" and "it's still listening.ronbronson.com and the meta description would stay the ame it's just what i want for the theme of the page"
+
+- Drew the VMC mark as inline SVG: an isometric cube with V, M and C on its three faces, colored from the page's lead and deep tokens so it changes with each colorway, beside a stacked VIDEO / MUSIC / CUBE wordmark on a black plate.
+- The mark replaces the "RB listening" corner bug on the music video screen (wordmark hidden below 480 pixels) and the "Ron's listening" name in the top bar, which now links to the video screen.
+- Title, meta description, social tags, domain and the hero heading are unchanged.
+- Rechecked all seven screen sizes: nothing runs past the screen edge.

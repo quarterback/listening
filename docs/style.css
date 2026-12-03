@@ -347,11 +347,29 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
   background: repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.55) 2px 3px);
 }
 .tv-bug {
-  position: absolute; inset-block-start: clamp(16px, 3vw, 32px); inset-inline-end: clamp(16px, 3vw, 32px); margin: 0;
-  display: flex; align-items: baseline; gap: 6px;
-  font-family: var(--ui); font-weight: 600; font-size: 14px; letter-spacing: 0.02em; opacity: 0.9;
+  position: absolute; inset-block-start: clamp(14px, 2.6vw, 28px); inset-inline-end: clamp(14px, 2.6vw, 28px); margin: 0;
+  opacity: 0.94;
 }
-.tv-bug span { font-family: var(--display); font-weight: 900; font-size: 30px; line-height: 1; color: var(--lead); }
+/* Video Music Cube mark: an isometric cube with one letter per face, plus a stacked wordmark. */
+.vmc { display: flex; align-items: center; gap: 10px; color: #fff; }
+.vmc-cube { inline-size: clamp(48px, 5.4vw, 72px); block-size: auto; overflow: visible; filter: drop-shadow(3px 3px 0 rgb(0 0 0 / 0.45)); }
+.vmc-top   { fill: var(--lead); }
+.vmc-left  { fill: var(--deep); }
+.vmc-right { fill: #fff; }
+.vmc polygon { stroke: #050505; stroke-width: 1.5; stroke-linejoin: round; }
+.vmc-l { font-family: var(--display); font-weight: 900; font-size: 30px; }
+.vmc-on-top   { fill: var(--on-lead); }
+.vmc-on-left  { fill: var(--on-deep); }
+.vmc-on-right { fill: #12123a; }
+.vmc-word {
+  padding: 6px 8px; background: #050505; color: #fff;
+  font-family: var(--display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(12px, 1.15vw, 16px); line-height: 0.92; letter-spacing: 0.01em;
+}
+.vmc--bar { gap: 8px; color: var(--ink); }
+.vmc--bar .vmc-cube { inline-size: 30px; filter: none; }
+.vmc--bar polygon { stroke: var(--ink); stroke-width: 3; }
+@media (max-width: 480px) { .vmc-word { display: none; } }
 
 .tv-chyron {
   position: absolute; inset-inline-start: max(var(--gutter), env(safe-area-inset-left)); inset-block-end: clamp(72px, 9vw, 112px);
