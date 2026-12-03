@@ -367,7 +367,11 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
   font-size: clamp(12px, 1.15vw, 16px); line-height: 0.92; letter-spacing: 0.01em;
 }
 .vmc--bar { gap: 8px; color: var(--ink); }
-.vmc--bar .vmc-cube { inline-size: 30px; filter: none; }
+.vmc--bar .vmc-cube { inline-size: 34px; filter: none; flex: none; }
+.bar-title { display: flex; flex-direction: column; line-height: 1.1; }
+.bar-vmc { font-family: var(--display); font-weight: 900; font-size: 19px; }
+.bar-by { font-family: var(--ui); font-weight: 500; font-size: 13px; color: var(--ink-soft); white-space: normal; }
+@media (max-width: 400px) { .bar-by { font-size: 12px; } }
 .vmc--bar polygon { stroke: var(--ink); stroke-width: 3; }
 @media (max-width: 480px) { .vmc-word { display: none; } }
 

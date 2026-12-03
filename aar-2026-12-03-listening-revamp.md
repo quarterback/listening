@@ -68,3 +68,9 @@
 - The mark replaces the "RB listening" corner bug on the music video screen (wordmark hidden below 480 pixels) and the "Ron's listening" name in the top bar, which now links to the video screen.
 - Title, meta description, social tags, domain and the hero heading are unchanged.
 - Rechecked all seven screen sizes: nothing runs past the screen edge.
+
+## Follow-up: byline in the header (same day)
+**Instruction:** "it should make sure that it has my name next to it (A musicial retrospective from Ron Bronson) n the header next to the logo"
+
+- The top bar now reads "Video Music Cube" with "A musical retrospective from Ron Bronson" under it, beside the cube. Spelling of "musical" corrected from the instruction.
+- On the smallest phones the byline wraps to a second line. Rechecked all seven screen sizes: nothing runs past the screen edge.
