@@ -65,7 +65,7 @@
 :root[data-theme="dark"]  { color-scheme: dark; }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; overflow-x: clip; }
 body {
   margin: 0;
   background: var(--bg);
@@ -99,7 +99,7 @@ p { text-wrap: pretty; }
   background: var(--bg);
   font-family: var(--ui); font-weight: 500; font-size: 14px;
 }
-.bar-name { font-family: var(--display); font-weight: 900; font-size: 20px; text-decoration: none; }
+.bar-name { font-family: var(--display); font-weight: 900; font-size: 20px; text-decoration: none; white-space: nowrap; }
 .bar-nav { display: flex; gap: 4px 18px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
 .bar-nav::-webkit-scrollbar { display: none; }
 .bar-nav a { text-decoration: none; white-space: nowrap; padding-block: 4px; color: var(--ink-soft); }
@@ -111,7 +111,7 @@ p { text-wrap: pretty; }
 .swatch--light { background: #ff6a2b; box-shadow: inset -9px 0 0 #1f3fd1; }
 .swatch--dark  { background: #c8f542; box-shadow: inset -9px 0 0 #ff5fa2; }
 .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (max-width: 720px) { .bar-nav { display: none; } .swatches { margin-left: auto; } }
+@media (max-width: 940px) { .bar-nav { display: none; } .swatches { margin-left: auto; } }
 
 /* ── Hero: the lead color block ─────────────────── */
 .hero { background: var(--lead); color: var(--on-lead); padding-block: clamp(48px, 9vw, 120px) clamp(40px, 6vw, 80px); }
@@ -287,7 +287,9 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 
 /* ── Pairs ──────────────────────────────────────── */
 .pairs { list-style: none; padding: 0; margin: 40px 0 0; display: grid; gap: 18px; }
-.pairs li { display: grid; grid-template-columns: 4.2em 1fr; gap: 16px; align-items: baseline; }
+.pairs li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 16px; align-items: baseline; }
+.pair-names { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .pairs li { grid-template-columns: 1fr; gap: 2px; } }
 .pair-year { font-family: var(--ui); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
 .pair-names { font-family: var(--display); font-weight: 800; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -0.01em; }
 .pair-names .with { font-family: var(--serif); font-style: italic; font-weight: 400; padding-inline: 0.25em; }
@@ -330,7 +332,7 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 /* ── Cold open: music videos by year ────────────── */
 .tv {
   position: relative; isolation: isolate; overflow: hidden;
-  block-size: min(100dvh - 52px, 62vw); min-block-size: 420px;
+  block-size: min(100svh - 56px, 62vw); min-block-size: min(420px, 100svh - 56px);
   background: #050505; color: #fff;
 }
 .tv[hidden] { display: none; }
@@ -401,7 +403,7 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 .tv-btn--skip { margin-inline-start: auto; }
 .tv-btn[hidden] { display: none; }
 @media (max-width: 720px) {
-  .tv { block-size: 82dvh; }
+  .tv { block-size: 82svh; }
   .tv-btn--skip { margin-inline-start: 0; }
   .tv-chyron { inset-block-end: 116px; }
   .tv-year { padding-inline: 12px; }
@@ -424,3 +426,26 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 .watch-title { font-family: var(--display); font-weight: 900; font-size: 22px; }
 .watch-meta { font-family: var(--ui); font-size: 14px; opacity: 0.8; }
 .watch .tv-btn { background: #fff; color: #050505; }
+
+/* Phones in landscape: the TV fills the screen under the bar, with a compact lower third. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tv { block-size: calc(100svh - 56px); min-block-size: 0; }
+  .tv-chyron { inset-block-end: 64px; max-inline-size: 70%; }
+  .tv-year { font-size: 36px; padding-inline: 12px; }
+  .tv-card { padding: 8px 12px; }
+  .tv-artist { font-size: 20px; }
+  .tv-song { font-size: 15px; }
+  .tv-stat { display: none; }
+  .tv-bubble { max-inline-size: 240px; font-size: 14px; padding: 8px 12px; }
+  .tv-btn { padding: 6px 12px; font-size: 13px; }
+  .tv-btn--skip { margin-inline-start: auto; }
+}
+/* Narrow phones: song rows put plays and Watch on a second line. */
+@media (max-width: 480px) {
+  .songs li { grid-template-columns: auto minmax(0, 1fr); row-gap: 6px; }
+  .songs .song-plays { grid-column: 2; grid-row: 2; align-self: center; }
+  .songs .watch-btn { grid-column: 2; grid-row: 2; justify-self: end; }
+  .song-name { overflow-wrap: anywhere; }
+}
+
+@media (orientation: portrait) and (min-width: 721px) { .tv { block-size: 70svh; } }

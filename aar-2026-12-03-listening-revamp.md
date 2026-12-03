@@ -50,3 +50,13 @@
 - Tested the layout at 1440 and 390 with a stand-in clip: no console errors.
 
 **Gaps:** 2021, 2023 and 2026 have no clip yet. Apple's search started refusing requests from Ron's connection partway through (HTTP 403 rate limit), so Dry Cleaning "Scratchcard Lanyard" (2021) and Ulrika Spacek "Picto" (2026), both confirmed to exist earlier in the session, still need their track IDs added.
+
+## Follow-up: clip length and responsive pass (same day)
+**Instruction:** "make sure it's responsive yeah, the videos should run longer than 9 seconds, 15-20"
+
+- Clips now run 18 seconds. The three fact bubbles are spread across the clip (at 1.5, 6.7 and 11.9 seconds, each up for 4.2 seconds).
+- Bubbles now move themselves back inside the screen when a narrow or short display would cut them off.
+- TV height: full screen under the bar on phones held sideways, 82% of the screen on phones held upright, 70% on tablets held upright, and up to the full window on desktop. Phones held sideways get a compact lower third.
+- The section nav now hides below 940 pixels, so the bar stays on one line. The page name no longer wraps.
+- Below 480 pixels, song rows put plays and Watch on a second line, and genre pairs stack the year above the names.
+- Checked at 320x568, 390x844, 844x390, 768x1024, 1024x768, 1440x900 and 1920x1080: nothing runs past the screen edge.

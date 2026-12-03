@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var CLIP_SECONDS = 9;
+  var CLIP_SECONDS = 18;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function el(tag, cls, text) {
@@ -77,8 +77,12 @@
         b.style.insetInlineStart = spot[0];
         b.style.insetBlockStart = spot[1];
         bubbleLayer.appendChild(b);
-        bubbleTimers.push(setTimeout(function () { b.remove(); }, 2600));
-      }, 1200 + i * 2600));
+        // Keep the bubble on screen on narrow and short screens.
+        var box = b.getBoundingClientRect(), stage = bubbleLayer.getBoundingClientRect();
+        if (box.right > stage.right - 12) b.style.insetInlineStart = Math.max(12, stage.width - box.width - 12) + 'px';
+        if (box.bottom > stage.bottom - 12) b.style.insetBlockStart = Math.max(12, stage.height - box.height - 12) + 'px';
+        bubbleTimers.push(setTimeout(function () { b.remove(); }, 4200));
+      }, 1500 + i * 5200));
     });
   }
 
