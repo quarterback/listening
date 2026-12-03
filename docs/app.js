@@ -1,983 +1,652 @@
-// ── Audio Player ──
-var audioEl = document.getElementById('global-audio');
-var currentBtn = null;
+/* listening.ronbronson.com
+   Vanilla JS and D3. Every string from data goes in through textContent. */
 
-function playPreview(artist, track, btn) {
-  if (currentBtn) {
-    currentBtn.classList.remove('playing');
+(function () {
+  'use strict';
+
+  // ── Colorway switcher ─────────────────────────────
+  var root = document.documentElement;
+  var swatches = document.querySelectorAll('[data-set-theme]');
+  function currentTheme() {
+    if (root.dataset.theme) return root.dataset.theme;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncSwatches() {
+    var t = currentTheme();
+    swatches.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.setTheme === t)); });
+  }
+  swatches.forEach(function (b) {
+    b.addEventListener('click', function () {
+      root.dataset.theme = b.dataset.setTheme;
+      try { localStorage.setItem('listening-theme', b.dataset.setTheme); } catch (e) {}
+      syncSwatches();
+    });
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncSwatches);
+  syncSwatches();
+
+  // ── Helpers ───────────────────────────────────────
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function fmt(n) { return Number(n).toLocaleString('en-US'); }
+
+  // ── Audio previews (iTunes Search API) ────────────
+  var audioEl = document.getElementById('global-audio');
+  var currentBtn = null;
+  function setKnob(btn, state) {
+    var knob = btn.querySelector('.knob');
+    if (!knob) return;
+    knob.textContent = state === 'playing' ? '❚❚' : state === 'loading' ? '···' : '▶';
+  }
+  function stop() {
+    if (!currentBtn) return;
     currentBtn.setAttribute('aria-pressed', 'false');
-    currentBtn.textContent = '\u25B6';
-  }
-  if (currentBtn === btn) {
-    audioEl.pause();
-    currentBtn = null;
-    return;
-  }
-  btn.textContent = '\u00B7\u00B7\u00B7';
-  var q = encodeURIComponent(artist + ' ' + track);
-  fetch('https://itunes.apple.com/search?term=' + q + '&limit=1&entity=song')
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      var results = data.results || [];
-      if (results.length && results[0].previewUrl) {
-        audioEl.src = results[0].previewUrl;
-        audioEl.play();
-        btn.classList.add('playing');
-        btn.setAttribute('aria-pressed', 'true');
-        btn.textContent = '\u275A\u275A';
-        currentBtn = btn;
-      } else {
-        btn.textContent = '\u25B6';
-        btn.setAttribute('aria-pressed', 'false');
-      }
-    })
-    .catch(function() { btn.textContent = '\u25B6'; btn.setAttribute('aria-pressed', 'false'); });
-}
-
-audioEl.addEventListener('ended', function() {
-  if (currentBtn) {
-    currentBtn.classList.remove('playing');
-    currentBtn.setAttribute('aria-pressed', 'false');
-    currentBtn.textContent = '\u25B6';
+    setKnob(currentBtn, 'idle');
     currentBtn = null;
   }
-});
-
-// ── Tooltip ──
-function showTooltip(evt, html) {
-  var tt = document.getElementById('tooltip');
-  tt.innerHTML = html;
-  tt.classList.add('show');
-  var x = Math.min(evt.clientX + 12, window.innerWidth - 360);
-  var y = Math.min(evt.clientY - 8, window.innerHeight - 140);
-  tt.style.left = x + 'px';
-  tt.style.top = y + 'px';
-  if (evt.target) evt.target.setAttribute('aria-describedby', 'tooltip');
-}
-function hideTooltip() {
-  document.getElementById('tooltip').classList.remove('show');
-  var described = document.querySelector('[aria-describedby="tooltip"]');
-  if (described) described.removeAttribute('aria-describedby');
-}
-
-// ── Escape for safe HTML insertion ──
-function esc(str) {
-  var d = document.createElement('div');
-  d.textContent = str;
-  return d.innerHTML;
-}
-
-// ── Colors ──
-var COLORS = {
-  "indie rock": "#4ecdc4",
-  "post-hardcore / emo": "#ff6b6b",
-  "shoegaze / dream pop": "#a78bfa",
-  "post-punk / darkwave": "#c084fc",
-  "hip-hop / rap": "#fbbf24",
-  "jazz": "#34d399",
-  "folk / singer-songwriter": "#fb923c",
-  "metal / heavy": "#ef4444",
-  "soul / r&b": "#f472b6",
-  "electronic / ambient": "#38bdf8",
-  "post-rock": "#6ee7b7",
-  "punk / garage": "#f87171",
-  "other": "#555"
-};
-
-var FAMILIES = Object.keys(COLORS);
-
-// ── Load Data ──
-fetch('viz_data.json')
-  .then(function(r) { return r.json(); })
-  .then(function(DATA) {
-    var years = Object.keys(DATA.yearGenres).sort();
-
-    // Stats
-    document.getElementById('stat-obscure').textContent = DATA.obscureGems.length;
-    document.getElementById('stat-vinyl').textContent = DATA.vinyl.totalVinyl;
-
-    // ── Last Scrobble ──
-    (function() {
-      var container = document.getElementById('last-scrobble');
-      if (!container) return;
-      fetch('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=statechampion&limit=1&api_key=4f1d49f394a1567717e2c9049947d004&format=json')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          var tracks = (data.recenttracks || {}).track || [];
-          if (!tracks.length) return;
-          var t = tracks[0];
-          var nowPlaying = t['@attr'] && t['@attr'].nowplaying === 'true';
-          var images = t.image || [];
-          var imgUrl = '';
-          for (var i = 0; i < images.length; i++) {
-            if (images[i].size === 'large' && images[i]['#text']) imgUrl = images[i]['#text'];
-          }
-
-          if (imgUrl) {
-            var img = document.createElement('img');
-            img.src = imgUrl;
-            img.alt = t.artist['#text'] + ' - ' + t.name;
-            container.appendChild(img);
-          }
-
-          var info = document.createElement('div');
-          var label = document.createElement('div');
-          label.className = 'ls-label';
-          label.textContent = nowPlaying ? 'Now playing' : 'Last scrobble';
-          if (nowPlaying) label.classList.add('ls-now');
-          info.appendChild(label);
-
-          var track = document.createElement('div');
-          track.className = 'ls-track';
-          track.textContent = t.name;
-          info.appendChild(track);
-
-          var artist = document.createElement('div');
-          artist.className = 'ls-artist';
-          artist.textContent = t.artist['#text'];
-          info.appendChild(artist);
-
-          container.appendChild(info);
-          container.classList.add('loaded');
-
-          // Sticky on scroll: detach when scrolled past hero
-          var hero = document.querySelector('.hero');
-          if (hero && window.IntersectionObserver) {
-            var observer = new IntersectionObserver(function(entries) {
-              if (entries[0].isIntersecting) {
-                container.classList.remove('sticky');
-              } else {
-                container.classList.add('sticky');
-              }
-            }, {threshold: 0});
-            observer.observe(hero);
-          }
-        })
-        .catch(function() {});
-    })();
-
-    // ── Memorable Albums ──
-    var albumGrid = document.getElementById('album-grid');
-    if (DATA.memorableAlbums && albumGrid) {
-      DATA.memorableAlbums.forEach(function(a) {
-        var card = document.createElement('div');
-        card.className = 'album-card';
-
-        if (a.cover) {
-          var img = document.createElement('img');
-          img.src = a.cover;
-          img.alt = a.input_artist + ' - ' + a.input_album;
-          img.loading = 'lazy';
-          card.appendChild(img);
+  function playPreview(artist, track, btn) {
+    if (currentBtn === btn) { audioEl.pause(); stop(); return; }
+    stop();
+    setKnob(btn, 'loading');
+    fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(artist + ' ' + track) + '&limit=1&entity=song')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var hit = (data.results || [])[0];
+        if (hit && hit.previewUrl) {
+          audioEl.src = hit.previewUrl;
+          audioEl.play();
+          btn.setAttribute('aria-pressed', 'true');
+          setKnob(btn, 'playing');
+          currentBtn = btn;
         } else {
-          var placeholder = document.createElement('div');
-          placeholder.style.cssText = 'width:100%;aspect-ratio:1;background:#1a1a24;display:flex;align-items:center;justify-content:center;color:#333;font-size:2rem';
-          placeholder.textContent = '\u266B';
-          card.appendChild(placeholder);
+          setKnob(btn, 'idle');
+          btn.querySelector('.play-text').textContent = 'No preview found';
         }
+      })
+      .catch(function () { setKnob(btn, 'idle'); });
+  }
+  audioEl.addEventListener('ended', stop);
 
-        var info = document.createElement('div');
-        info.className = 'ac-info';
+  function playButton(artist, track, label) {
+    var btn = el('button', 'play');
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', 'Play a preview of ' + track + ' by ' + artist);
+    var knob = el('span', 'knob', '▶');
+    knob.setAttribute('aria-hidden', 'true');
+    btn.appendChild(knob);
+    btn.appendChild(el('span', 'play-text', label || ''));
+    btn.addEventListener('click', function () { playPreview(artist, track, btn); });
+    return btn;
+  }
 
-        var artistDiv = document.createElement('div');
-        artistDiv.className = 'ac-artist';
-        artistDiv.textContent = a.input_artist;
-        info.appendChild(artistDiv);
-
-        var titleDiv = document.createElement('div');
-        titleDiv.className = 'ac-title';
-        titleDiv.textContent = a.input_album;
-        info.appendChild(titleDiv);
-
-        if (a.preview_track) {
-          var btn = document.createElement('button');
-          btn.className = 'ac-play';
-          btn.setAttribute('aria-label', 'Play preview of ' + a.preview_track + ' by ' + a.input_artist);
-          btn.setAttribute('aria-pressed', 'false');
-          var trackName = a.preview_track.length > 30 ? a.preview_track.slice(0, 28) + '\u2026' : a.preview_track;
-          btn.textContent = '\u25B6 ' + trackName;
-          btn.addEventListener('click', function() { playPreview(a.input_artist, a.preview_track, btn); });
-          info.appendChild(btn);
-        }
-
-        card.appendChild(info);
-        albumGrid.appendChild(card);
-      });
+  // ── Tooltip, rendered in the top layer when popover exists ──
+  var tip = document.getElementById('tooltip');
+  var canPopover = typeof tip.showPopover === 'function';
+  function showTip(evt, nodes) {
+    tip.replaceChildren.apply(tip, nodes);
+    if (!tip.classList.contains('is-open')) {
+      tip.classList.add('is-open');
+      if (canPopover) { try { tip.showPopover(); } catch (e) {} }
     }
+    var x = Math.min(evt.clientX + 14, window.innerWidth - tip.offsetWidth - 12);
+    var y = Math.min(evt.clientY + 14, window.innerHeight - tip.offsetHeight - 12);
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top = Math.max(8, y) + 'px';
+  }
+  function hideTip() {
+    tip.classList.remove('is-open');
+    if (canPopover) { try { tip.hidePopover(); } catch (e) {} }
+  }
+  function tipLine(text, bold, swatchColor) {
+    var line = el('div');
+    if (swatchColor) { var i = el('i'); i.style.background = swatchColor; line.appendChild(i); }
+    line.appendChild(bold ? el('b', null, text) : document.createTextNode(text));
+    return line;
+  }
 
-    // ── Stream Chart ──
-    (function() {
-      var margin = {top: 30, right: 30, bottom: 40, left: 50};
-      var width = Math.max(900, years.length * 50);
-      var height = 400;
+  // ── Genre groups: eight validated hues plus gray ──
+  var GROUPS = [
+    { key: 'indie', short: 'Indie rock',    label: 'Indie rock',                           color: 'var(--g-indie)' },
+    { key: 'folk', short: 'Folk',     label: 'Folk and singer-songwriter',           color: 'var(--g-folk)' },
+    { key: 'soul', short: 'Soul and R&B',     label: 'Soul and R&B',                         color: 'var(--g-soul)' },
+    { key: 'hiphop', short: 'Hip-hop',   label: 'Hip-hop',                              color: 'var(--g-hiphop)' },
+    { key: 'shoegaze', short: 'Shoegaze', label: 'Shoegaze, dream pop and post-rock',    color: 'var(--g-shoegaze)' },
+    { key: 'jazz', short: 'Jazz',     label: 'Jazz',                                 color: 'var(--g-jazz)' },
+    { key: 'postpunk', short: 'Post-punk', label: 'Post-punk and darkwave',               color: 'var(--g-postpunk)' },
+    { key: 'loud', short: 'Post-hardcore and punk',     label: 'Post-hardcore, emo, punk and metal',   color: 'var(--g-loud)' },
+    { key: 'other', short: 'Everything else',    label: 'Electronic, classical and the rest',   color: 'var(--g-other)' }
+  ];
+  var FAMILY_TO_GROUP = {
+    'indie rock': 'indie', 'folk / singer-songwriter': 'folk', 'soul / r&b': 'soul',
+    'hip-hop / rap': 'hiphop', 'shoegaze / dream pop': 'shoegaze', 'post-rock': 'shoegaze',
+    'jazz': 'jazz', 'post-punk / darkwave': 'postpunk', 'post-hardcore / emo': 'loud',
+    'punk / garage': 'loud', 'metal / heavy': 'loud', 'electronic / ambient': 'other', 'other': 'other'
+  };
+  var GROUP = {};
+  GROUPS.forEach(function (g) { GROUP[g.key] = g; });
+  function groupsOf(families) {
+    var seen = [];
+    (families || []).forEach(function (f) {
+      var g = FAMILY_TO_GROUP[f] || 'other';
+      if (seen.indexOf(g) === -1) seen.push(g);
+    });
+    return seen.length ? seen : ['other'];
+  }
+  function groupColor(families) { return GROUP[groupsOf(families)[0]].color; }
+  function genreText(families) { return groupsOf(families).map(function (g) { return GROUP[g].label.toLowerCase(); }).join(', '); }
 
-      var svg = d3.select("#stream-chart")
-        .attr("role", "img")
-        .attr("aria-label", "Stream chart showing genre distribution by year")
-        .attr("width", width + margin.left + margin.right)
-        .attr("height", height + margin.top + margin.bottom)
-        .attr("viewBox", "0 0 " + (width + margin.left + margin.right) + " " + (height + margin.top + margin.bottom))
-        .append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-
-      var tableData = years.map(function(y) {
-        var row = {year: y};
-        var g = DATA.yearGenres[y].genres;
-        var total = Object.values(g).reduce(function(a,b) { return a+b; }, 0) || 1;
-        FAMILIES.forEach(function(f) { row[f] = (g[f] || 0) / total; });
-        return row;
-      });
-
-      var stack = d3.stack().keys(FAMILIES)
-        .offset(d3.stackOffsetWiggle).order(d3.stackOrderInsideOut);
-      var series = stack(tableData);
-
-      var x = d3.scalePoint().domain(years).range([0, width]).padding(0.5);
-      var yExt = [
-        d3.min(series, function(s) { return d3.min(s, function(d) { return d[0]; }); }),
-        d3.max(series, function(s) { return d3.max(s, function(d) { return d[1]; }); })
-      ];
-      var y = d3.scaleLinear().domain(yExt).range([height, 0]);
-
-      var area = d3.area()
-        .x(function(d, i) { return x(years[i]); })
-        .y0(function(d) { return y(d[0]); })
-        .y1(function(d) { return y(d[1]); })
-        .curve(d3.curveBasis);
-
-      svg.selectAll(".area").data(series).join("path")
-        .attr("class", "area").attr("d", area)
-        .attr("fill", function(d) { return COLORS[d.key] || "#555"; })
-        .on("mousemove", function(evt, d) {
-          var pt = d3.pointer(evt);
-          var mx = pt[0];
-          var nearest = years[0];
-          var minD = Infinity;
-          years.forEach(function(yr) {
-            var dist = Math.abs(x(yr) - mx);
-            if (dist < minD) { minD = dist; nearest = yr; }
-          });
-          var artists = DATA.yearGenres[nearest].artists
-            .filter(function(a) { return a.f.includes(d.key); })
-            .map(function(a) { return esc(a.n) + ' <span style="color:#555">(' + a.p + ')</span>'; }).join('<br>');
-          showTooltip(evt,
-            '<div style="font-weight:600;color:' + COLORS[d.key] + '">' + esc(d.key) + '</div>' +
-            '<div style="color:#ff6b35;font-size:0.8rem">' + nearest + '</div>' +
-            '<div style="margin-top:5px;line-height:1.6">' + (artists || 'none') + '</div>'
-          );
-        })
-        .on("mouseleave", hideTooltip);
-
-      svg.append("g").attr("transform", "translate(0," + (height + 8) + ")")
-        .selectAll("text").data(years).join("text")
-        .attr("x", function(d) { return x(d); }).attr("text-anchor", "middle").attr("dy", 12)
-        .style("fill", "#555").style("font-size", "11px")
-        .style("font-family", "'JetBrains Mono', monospace")
-        .text(function(d) { return "'" + d.slice(-2); });
-
-      var legend = d3.select("#stream-legend");
-      FAMILIES.filter(function(f) {
-        return years.some(function(y) { return (DATA.yearGenres[y].genres[f] || 0) > 0; });
-      }).forEach(function(f) {
-        var item = legend.append("div").attr("class", "stream-legend-item");
-        item.append("div").attr("class", "swatch").style("background", COLORS[f]);
-        item.append("span").text(f);
-      });
-    })();
-
-    // ── Tracks by Year ──
-    (function() {
-      var grid = document.getElementById('tracks-grid');
-
-      years.forEach(function(year) {
-        var tracks = DATA.tracks[year];
-        if (!tracks || tracks.length === 0) return;
-
-        var card = document.createElement('div');
-        card.className = 'year-card';
-
-        var yearLabel = document.createElement('div');
-        yearLabel.className = 'yc-year';
-        yearLabel.textContent = year;
-        card.appendChild(yearLabel);
-
-        tracks.slice(0, 5).forEach(function(t) {
-          var row = document.createElement('div');
-          row.className = 'yc-track';
-
-          var btn = document.createElement('button');
-          btn.className = 'yc-btn';
-          btn.textContent = '\u25B6';
-          btn.setAttribute('aria-label', 'Play preview of ' + t.name + ' by ' + t.artist);
-          btn.setAttribute('aria-pressed', 'false');
-          btn.addEventListener('click', function() { playPreview(t.artist, t.name, btn); });
-          row.appendChild(btn);
-
-          var text = document.createElement('span');
-          text.className = 'yc-text';
-          var artistSpan = document.createElement('span');
-          artistSpan.className = 'yc-artist';
-          artistSpan.textContent = t.artist;
-          var songSpan = document.createElement('span');
-          songSpan.className = 'yc-song';
-          songSpan.textContent = t.name;
-          text.appendChild(artistSpan);
-          text.appendChild(document.createTextNode(' \u2014 '));
-          text.appendChild(songSpan);
-          row.appendChild(text);
-
-          var plays = document.createElement('span');
-          plays.className = 'yc-plays';
-          plays.textContent = t.plays;
-          row.appendChild(plays);
-
-          card.appendChild(row);
-        });
-
-        grid.appendChild(card);
-      });
-    })();
-
-    // ── Bump Chart ──
-    (function() {
-      var margin = {top: 20, right: 160, bottom: 40, left: 160};
-      var width = Math.max(900, years.length * 50);
-      var height = 650;
-
-      var svg = d3.select("#bump-chart")
-        .attr("role", "img")
-        .attr("aria-label", "Bump chart showing artist ranking changes over the years")
-        .attr("width", width + margin.left + margin.right)
-        .attr("height", height + margin.top + margin.bottom)
-        .attr("viewBox", "0 0 " + (width + margin.left + margin.right) + " " + (height + margin.top + margin.bottom))
-        .append("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-
-      var multiYear = Object.entries(DATA.multiYear)
-        .filter(function(e) { return Object.keys(e[1].y).length >= 2; })
-        .sort(function(a, b) {
-          return Object.keys(b[1].y).length - Object.keys(a[1].y).length ||
-            parseInt(Object.keys(a[1].y).sort()[0]) - parseInt(Object.keys(b[1].y).sort()[0]);
-        })
-        .slice(0, 28);
-
-      var names = multiYear.map(function(d) { return d[0]; });
-      var x = d3.scalePoint().domain(years).range([0, width]).padding(0.5);
-      var y = d3.scalePoint().domain(names).range([0, height]).padding(0.5);
-
-      svg.append("g").attr("transform", "translate(0," + (height + 8) + ")")
-        .selectAll("text").data(years).join("text")
-        .attr("x", function(d) { return x(d); }).attr("text-anchor", "middle").attr("dy", 12)
-        .style("fill", "#555").style("font-size", "11px")
-        .style("font-family", "'JetBrains Mono', monospace")
-        .text(function(d) { return "'" + d.slice(-2); });
-
-      multiYear.forEach(function(entry) {
-        var name = entry[0];
-        var data = entry[1];
-        var active = Object.entries(data.y)
-          .map(function(e) { return {year: e[0], plays: e[1]}; })
-          .sort(function(a, b) { return a.year.localeCompare(b.year); });
-        var color = COLORS[data.f[0]] || "#888";
-
-        svg.append("path")
-          .datum(active)
-          .attr("class", "bump-line")
-          .attr("d", d3.line()
-            .x(function(d) { return x(d.year); })
-            .y(function() { return y(name); })
-            .curve(d3.curveMonotoneX))
-          .attr("stroke", color)
-          .on("mousemove", function(evt) {
-            var yrs = active.map(function(d) { return d.year + ': <strong>' + d.plays + '</strong>'; }).join('<br>');
-            var total = active.reduce(function(s, d) { return s + d.plays; }, 0);
-            showTooltip(evt,
-              '<div style="font-weight:600">' + esc(name) + '</div>' +
-              '<div style="color:#666;font-size:0.8rem">' + esc((data.f || []).join(", ")) + '</div>' +
-              '<div style="color:#4ecdc4;font-size:0.8rem;margin-top:3px">' + total + ' total plays, ' + active.length + ' years</div>' +
-              '<div style="margin-top:5px;font-size:0.8rem;line-height:1.6">' + yrs + '</div>'
-            );
-            d3.select(this).attr("opacity", 1).attr("stroke-width", 4);
-          })
-          .on("mouseleave", function() {
-            hideTooltip();
-            d3.select(this).attr("opacity", 0.6).attr("stroke-width", 2.5);
-          });
-
-        svg.selectAll(null).data(active).join("circle")
-          .attr("class", "bump-dot")
-          .attr("cx", function(d) { return x(d.year); })
-          .attr("cy", y(name))
-          .attr("r", function(d) { return Math.max(3, Math.min(8, d.plays / 28)); })
-          .attr("fill", color);
-
-        svg.append("text")
-          .attr("x", -10).attr("y", y(name))
-          .attr("text-anchor", "end").attr("dy", "0.35em")
-          .style("fill", color).style("font-size", "10px")
-          .style("font-family", "'JetBrains Mono', monospace")
-          .text(name);
-      });
-    })();
-
-    // ── Before The Scrobbles (Eras) with Tab Navigation ──
-    (function() {
-      var container = document.getElementById('eras-list');
-      var tabContainer = document.getElementById('era-tabs');
-      if (!DATA.eras || !container) return;
-
-      var blocks = [];
-
-      DATA.eras.forEach(function(era, idx) {
-        var block = document.createElement('div');
-        block.className = 'era-block';
-        block.id = 'era-' + idx;
-
-        var title = document.createElement('div');
-        title.className = 'era-title';
-        title.textContent = era.title;
-        block.appendChild(title);
-
-        var text = document.createElement('div');
-        text.className = 'era-text';
-        text.textContent = era.text;
-        block.appendChild(text);
-
-        if (era.albums && era.albums.length > 0) {
-          var strip = document.createElement('div');
-          strip.className = 'era-albums';
-
-          era.albums.forEach(function(a) {
-            var card = document.createElement('div');
-            card.className = 'era-album';
-
-            if (a.cover) {
-              var img = document.createElement('img');
-              img.src = a.cover;
-              img.alt = a.artist + ' - ' + a.album;
-              img.loading = 'lazy';
-              card.appendChild(img);
-            }
-
-            var artist = document.createElement('div');
-            artist.className = 'ea-artist';
-            artist.textContent = a.artist;
-            card.appendChild(artist);
-
-            var albumTitle = document.createElement('div');
-            albumTitle.className = 'ea-title';
-            albumTitle.textContent = a.album;
-            card.appendChild(albumTitle);
-
-            if (a.preview_track) {
-              var btn = document.createElement('button');
-              btn.className = 'ea-play';
-              btn.setAttribute('aria-label', 'Play preview of ' + a.preview_track + ' by ' + a.artist);
-              btn.setAttribute('aria-pressed', 'false');
-              btn.textContent = '\u25B6 ' + (a.preview_track.length > 20 ? a.preview_track.slice(0, 18) + '\u2026' : a.preview_track);
-              btn.addEventListener('click', function() { playPreview(a.artist, a.preview_track, btn); });
-              card.appendChild(btn);
-            }
-
-            strip.appendChild(card);
-          });
-
-          block.appendChild(strip);
+  // ── Now listening, live from Last.fm ──────────────
+  (function () {
+    var box = document.getElementById('now');
+    fetch('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=statechampion&limit=1&api_key=4f1d49f394a1567717e2c9049947d004&format=json')
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var t = ((data.recenttracks || {}).track || [])[0];
+        if (!t) return;
+        var img = (t.image || []).filter(function (i) { return i.size === 'large' && i['#text']; })[0];
+        if (img) {
+          var im = el('img');
+          im.src = img['#text'];
+          im.alt = '';
+          box.appendChild(im);
         }
-
-        container.appendChild(block);
-        blocks.push(block);
-      });
-
-      // Era tab navigation
-      if (tabContainer && DATA.eras.length > 3) {
-        DATA.eras.forEach(function(era, idx) {
-          var tab = document.createElement('button');
-          tab.className = 'era-tab';
-          tab.textContent = era.title;
-          tab.addEventListener('click', function() {
-            blocks[idx].scrollIntoView({behavior: 'smooth', block: 'start'});
-            // Update active tab
-            var allTabs = tabContainer.querySelectorAll('.era-tab');
-            for (var i = 0; i < allTabs.length; i++) allTabs[i].classList.remove('active');
-            tab.classList.add('active');
-          });
-          tabContainer.appendChild(tab);
-        });
-
-        // Highlight active tab on scroll
-        if (window.IntersectionObserver) {
-          blocks.forEach(function(block, idx) {
-            var observer = new IntersectionObserver(function(entries) {
-              if (entries[0].isIntersecting) {
-                var allTabs = tabContainer.querySelectorAll('.era-tab');
-                for (var i = 0; i < allTabs.length; i++) allTabs[i].classList.remove('active');
-                if (allTabs[idx]) allTabs[idx].classList.add('active');
-              }
-            }, {threshold: 0.3});
-            observer.observe(block);
-          });
+        var info = el('div');
+        info.appendChild(el('div', 'now-label', 'Now listening'));
+        info.appendChild(el('div', 'now-track', t.name));
+        info.appendChild(el('div', 'now-artist', t.artist['#text']));
+        box.appendChild(info);
+        box.classList.add('loaded');
+        var hero = document.querySelector('.hero');
+        if (hero && 'IntersectionObserver' in window) {
+          new IntersectionObserver(function (entries) {
+            box.classList.toggle('pinned', !entries[0].isIntersecting);
+          }).observe(hero);
         }
-      }
-    })();
+      })
+      .catch(function () {});
+  })();
 
-    // ── Lifers Callout ──
-    (function() {
-      var callout = document.getElementById('lifers-callout');
-      if (!callout || !DATA.multiYear) return;
+  // ── Data ──────────────────────────────────────────
+  fetch('viz_data.json')
+    .then(function (r) { return r.json(); })
+    .then(render)
+    .catch(function (err) { console.error('viz_data.json did not load', err); });
 
-      var lifers = Object.entries(DATA.multiYear)
-        .map(function(e) {
-          var yearKeys = Object.keys(e[1].y);
-          var total = 0;
-          for (var k in e[1].y) total += e[1].y[k];
-          return {
-            name: e[0],
-            yearCount: yearKeys.length,
-            total: total,
-            first: yearKeys.sort()[0],
-            last: yearKeys.sort()[yearKeys.length - 1],
-            families: e[1].f
-          };
-        })
-        .filter(function(a) { return a.yearCount >= 4; })
-        .sort(function(a, b) { return b.yearCount - a.yearCount || b.total - a.total; })
-        .slice(0, 8);
+  function render(DATA) {
+    var years = Object.keys(DATA.yearGenres).sort();
+    document.getElementById('stat-vinyl').textContent = fmt(DATA.vinyl.totalVinyl);
 
-      if (lifers.length === 0) return;
-
-      var heading = document.createElement('div');
-      heading.className = 'lifers-heading';
-      heading.textContent = 'The Lifers';
-      callout.appendChild(heading);
-
-      var sub = document.createElement('div');
-      sub.className = 'lifers-sub';
-      sub.textContent = 'Artists who keep coming back, year after year.';
-      callout.appendChild(sub);
-
-      var list = document.createElement('div');
-      list.className = 'lifers-list';
-
-      lifers.forEach(function(a) {
-        var item = document.createElement('div');
-        item.className = 'lifer-item';
-
-        var name = document.createElement('span');
-        name.className = 'lifer-name';
-        name.style.color = COLORS[a.families[0]] || '#ccc';
-        name.textContent = a.name;
-        item.appendChild(name);
-
-        var actualSpan = parseInt(a.last) - parseInt(a.first) + 1;
-        var span = document.createElement('span');
-        span.className = 'lifer-span mono';
-        span.textContent = actualSpan + '-year run';
-        item.appendChild(span);
-
-        var range = document.createElement('span');
-        range.className = 'lifer-range';
-        range.textContent = a.first + '\u2013' + a.last + ' \u00B7 top 15 in ' + a.yearCount + ' of those \u00B7 ' + a.total.toLocaleString() + ' plays';
-        item.appendChild(range);
-
-        list.appendChild(item);
-      });
-
-      callout.appendChild(list);
-    })();
-
-    // ── Fallen Off ──
-    (function() {
-      var grid = document.getElementById('fallen-grid');
-      if (!grid) return;
-
-      // Build per-artist year-play mapping from yearGenres
-      var artistYears = {};
-      years.forEach(function(year) {
-        var artists = DATA.yearGenres[year].artists;
-        artists.forEach(function(a) {
-          if (!artistYears[a.n]) artistYears[a.n] = {plays: {}, families: a.f};
-          artistYears[a.n].plays[year] = a.p;
-        });
-      });
-
-      var recentYears = years.slice(-5);
-      var currentYear = parseInt(years[years.length - 1]);
-      var fallen = [];
-
-      Object.keys(artistYears).forEach(function(name) {
-        var data = artistYears[name];
-        var allPlays = data.plays;
-        var totalPlays = 0;
-        var recentPlays = 0;
-        var peakYear = null;
-        var peakPlays = 0;
-        var lastYear = null;
-        var activeYears = Object.keys(allPlays).length;
-
-        Object.keys(allPlays).forEach(function(y) {
-          totalPlays += allPlays[y];
-          if (recentYears.indexOf(y) !== -1) recentPlays += allPlays[y];
-          if (allPlays[y] > peakPlays) { peakPlays = allPlays[y]; peakYear = y; }
-          if (!lastYear || y > lastYear) lastYear = y;
-        });
-
-        var yearsSinceLast = currentYear - parseInt(lastYear);
-        if (totalPlays >= 150 && recentPlays === 0 && peakPlays >= 50 && yearsSinceLast >= 4) {
-          fallen.push({
-            name: name,
-            peakYear: peakYear,
-            peakPlays: peakPlays,
-            lastYear: lastYear,
-            totalPlays: totalPlays,
-            activeYears: activeYears,
-            families: data.families
-          });
+    // ── The Records ──
+    (function () {
+      var list = document.getElementById('album-grid');
+      (DATA.memorableAlbums || []).forEach(function (a) {
+        var li = el('li', 'sleeve');
+        if (a.cover) {
+          var img = el('img');
+          img.src = a.cover; img.alt = 'Cover of ' + a.input_album + ' by ' + a.input_artist; img.loading = 'lazy';
+          li.appendChild(img);
+        } else {
+          li.appendChild(el('div', 'blank'));
         }
-      });
-
-      fallen.sort(function(a, b) { return b.totalPlays - a.totalPlays; });
-      fallen = fallen.slice(0, 12);
-
-      fallen.forEach(function(a) {
-        var card = document.createElement('div');
-        card.className = 'fallen-card';
-
-        var name = document.createElement('div');
-        name.className = 'fo-name';
-        name.style.color = COLORS[a.families[0]] || '#ccc';
-        name.textContent = a.name;
-        card.appendChild(name);
-
-        var genre = document.createElement('div');
-        genre.className = 'fo-genre';
-        genre.textContent = a.families.join(', ');
-        card.appendChild(genre);
-
-        var stats = document.createElement('div');
-        stats.className = 'fo-stats mono';
-
-        var peak = document.createElement('span');
-        peak.textContent = 'Peaked at ' + a.peakPlays + ' plays in ' + a.peakYear;
-        stats.appendChild(peak);
-
-        card.appendChild(stats);
-
-        var last = document.createElement('div');
-        last.className = 'fo-last';
-        last.textContent = 'Last topped the chart in ' + a.lastYear + ' \u00B7 ' + a.totalPlays + ' total plays across ' + a.activeYears + ' years';
-        card.appendChild(last);
-
-        grid.appendChild(card);
-      });
-    })();
-
-    // ── One-Song Artists ──
-    (function() {
-      var list = document.getElementById('one-song-list');
-      if (!list) return;
-
-      // Build per-artist track mapping from tracks data
-      var artistTracks = {};
-      var artistTotalPlays = {};
-
-      years.forEach(function(year) {
-        // Total plays from yearGenres
-        var artists = DATA.yearGenres[year].artists;
-        artists.forEach(function(a) {
-          artistTotalPlays[a.n] = (artistTotalPlays[a.n] || 0) + a.p;
-        });
-
-        // Track appearances
-        var tracks = DATA.tracks[year];
-        if (!tracks) return;
-        tracks.forEach(function(t) {
-          if (!artistTracks[t.artist]) artistTracks[t.artist] = {};
-          if (!artistTracks[t.artist][t.name]) artistTracks[t.artist][t.name] = 0;
-          artistTracks[t.artist][t.name] += t.plays;
-        });
-      });
-
-      var oneSong = [];
-      Object.keys(artistTracks).forEach(function(artist) {
-        var tracks = artistTracks[artist];
-        var trackNames = Object.keys(tracks);
-        if (trackNames.length === 1 && artistTotalPlays[artist] >= 50) {
-          oneSong.push({
-            artist: artist,
-            song: trackNames[0],
-            songPlays: tracks[trackNames[0]],
-            totalPlays: artistTotalPlays[artist] || 0
-          });
-        }
-      });
-
-      oneSong.sort(function(a, b) { return b.songPlays - a.songPlays; });
-      oneSong = oneSong.slice(0, 15);
-
-      oneSong.forEach(function(a) {
-        var item = document.createElement('div');
-        item.className = 'one-song-item';
-
-        var left = document.createElement('div');
-        left.className = 'os-left';
-
-        var btn = document.createElement('button');
-        btn.className = 'yc-btn';
-        btn.textContent = '\u25B6';
-        btn.setAttribute('aria-label', 'Play preview of ' + a.song + ' by ' + a.artist);
-        btn.setAttribute('aria-pressed', 'false');
-        btn.addEventListener('click', function() { playPreview(a.artist, a.song, btn); });
-        left.appendChild(btn);
-
-        var text = document.createElement('div');
-        text.className = 'os-text';
-
-        var artistSpan = document.createElement('div');
-        artistSpan.className = 'os-artist';
-        artistSpan.textContent = a.artist;
-        text.appendChild(artistSpan);
-
-        var songSpan = document.createElement('div');
-        songSpan.className = 'os-song';
-        songSpan.textContent = a.song;
-        text.appendChild(songSpan);
-
-        left.appendChild(text);
-        item.appendChild(left);
-
-        var right = document.createElement('div');
-        right.className = 'os-plays mono';
-        right.textContent = a.songPlays + ' plays';
-        item.appendChild(right);
-
-        list.appendChild(item);
-      });
-    })();
-
-    // ── Deep Cuts ──
-    (function() {
-      var list = document.getElementById('obscure-list');
-      DATA.obscureGems.forEach(function(gem) {
-        var li = document.createElement('li');
-        li.className = 'obscure-item';
-
-        var nameSpan = document.createElement('span');
-        nameSpan.className = 'oi-name';
-        nameSpan.style.color = COLORS[gem.families[0]] || '#ccc';
-        nameSpan.textContent = gem.name;
-        li.appendChild(nameSpan);
-
-        var listenersSpan = document.createElement('span');
-        listenersSpan.className = 'oi-listeners';
-        listenersSpan.textContent = gem.listeners.toLocaleString() + ' listeners';
-        li.appendChild(listenersSpan);
-
-        var playsSpan = document.createElement('span');
-        playsSpan.className = 'oi-plays';
-        playsSpan.textContent = gem.your_plays + ' plays';
-        li.appendChild(playsSpan);
-
-        var detailSpan = document.createElement('span');
-        detailSpan.className = 'oi-detail';
-        detailSpan.textContent = gem.tags.join(", ") + ' \u00B7 top 15 in ' + gem.years.join(", ");
-        li.appendChild(detailSpan);
-
+        li.appendChild(el('div', 'sleeve-artist', a.input_artist));
+        li.appendChild(el('div', 'sleeve-title', a.input_album));
+        if (a.preview_track) li.appendChild(playButton(a.input_artist, a.preview_track, a.preview_track));
         list.appendChild(li);
       });
     })();
 
-    // ── Same Year Different Universe ──
-    (function() {
-      var grid = document.getElementById('contrast-grid');
-      years.forEach(function(year) {
-        var artists = DATA.yearGenres[year].artists;
-        var maxDist = 0, best = null;
+    // ── The Foundation eras ──
+    (function () {
+      var list = document.getElementById('eras-list');
+      var nav = document.getElementById('era-tabs');
+      if (!DATA.eras) return;
+      var blocks = [];
+      var tabs = [];
+      DATA.eras.forEach(function (era, idx) {
+        var block = el('article', 'era');
+        block.id = 'era-' + era.id;
+        block.appendChild(el('h3', null, era.title));
+        block.appendChild(el('p', null, era.text));
+        if (era.albums && era.albums.length) {
+          var ul = el('ul', 'era-albums');
+          era.albums.forEach(function (a) {
+            var li = el('li', 'sleeve');
+            if (a.cover) {
+              var img = el('img');
+              img.src = a.cover; img.alt = 'Cover of ' + a.album + ' by ' + a.artist; img.loading = 'lazy';
+              li.appendChild(img);
+            }
+            li.appendChild(el('div', 'sleeve-artist', a.artist));
+            li.appendChild(el('div', 'sleeve-title', a.album));
+            if (a.preview_track) li.appendChild(playButton(a.artist, a.preview_track, a.preview_track.length > 28 ? a.preview_track.slice(0, 26) + '…' : a.preview_track));
+            ul.appendChild(li);
+          });
+          block.appendChild(ul);
+        }
+        list.appendChild(block);
+        blocks.push(block);
+
+        var tab = el('button', 'era-tab', era.title);
+        tab.type = 'button';
+        tab.setAttribute('aria-controls', block.id);
+        tab.addEventListener('click', function () { pick(idx); });
+        nav.appendChild(tab);
+        tabs.push(tab);
+      });
+      function pick(i) {
+        blocks.forEach(function (b, j) { b.hidden = i !== j; });
+        tabs.forEach(function (t, j) { t.setAttribute('aria-pressed', String(i === j)); });
+      }
+      pick(0);
+    })();
+
+    // ── Plays per year ──
+    (function () {
+      var totals = DATA.yearTotals || {};
+      var ys = Object.keys(totals).sort();
+      var W = 1040, H = 380, m = { t: 40, r: 8, b: 30, l: 8 };
+      var svg = d3.select('#year-chart').attr('viewBox', '0 0 ' + W + ' ' + H);
+      var x = d3.scaleBand().domain(ys).range([m.l, W - m.r]).paddingInner(0.18);
+      var max = d3.max(ys, function (y) { return totals[y]; });
+      var yS = d3.scaleLinear().domain([0, max]).range([H - m.b, m.t]);
+      var peak = ys.reduce(function (a, b) { return totals[b] > totals[a] ? b : a; });
+      function topRounded(x0, y0, w, h, r) {
+        r = Math.min(r, w / 2, h);
+        return 'M' + x0 + ',' + (y0 + h) + 'V' + (y0 + r) + 'Q' + x0 + ',' + y0 + ' ' + (x0 + r) + ',' + y0 +
+          'H' + (x0 + w - r) + 'Q' + (x0 + w) + ',' + y0 + ' ' + (x0 + w) + ',' + (y0 + r) + 'V' + (y0 + h) + 'Z';
+      }
+      var topBy = {};
+      years.forEach(function (y) { topBy[y] = DATA.yearGenres[y].artists[0]; });
+      var g = svg.append('g');
+      ys.forEach(function (y) {
+        var bx = x(y), by = yS(totals[y]), bh = H - m.b - by;
+        g.append('path').attr('class', 'year-bar' + (y === peak ? ' is-peak' : ''))
+          .attr('d', topRounded(bx, by, x.bandwidth(), bh, 4));
+        g.append('rect').attr('class', 'bump-hit').attr('x', bx).attr('y', m.t).attr('width', x.bandwidth()).attr('height', H - m.b - m.t)
+          .on('mousemove', function (evt) {
+            var top = topBy[y];
+            showTip(evt, [tipLine(y, true), tipLine(fmt(totals[y]) + ' plays'), tipLine(top ? 'Top artist: ' + top.n : '')]);
+          })
+          .on('mouseleave', hideTip);
+        g.append('text').attr('class', 'axis-label').attr('x', bx + x.bandwidth() / 2).attr('y', H - 10)
+          .attr('text-anchor', 'middle').text('’' + y.slice(2));
+      });
+      function note(y, text, anchor) {
+        var nx = anchor === 'end' ? x(y) + x.bandwidth() : x(y) + x.bandwidth() / 2;
+        svg.append('text').attr('class', 'chart-note').attr('x', nx).attr('y', yS(totals[y]) - 10)
+          .attr('text-anchor', anchor || 'middle').text(text);
+      }
+      note(peak, fmt(totals[peak]));
+      var last = ys[ys.length - 1];
+      note(last, fmt(totals[last]));
+      note('2009', fmt(totals['2009']));
+
+      var tbody = document.querySelector('#year-table tbody');
+      ys.forEach(function (y) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, y));
+        tr.appendChild(el('td', null, fmt(totals[y])));
+        tr.appendChild(el('td', null, topBy[y] ? topBy[y].n : ''));
+        tbody.appendChild(tr);
+      });
+    })();
+
+    // ── All-time leaderboard ──
+    (function () {
+      var ol = document.getElementById('leaderboard');
+      var list = (DATA.allTime || {}).artists || [];
+      var max = list.length ? list[0][1] : 1;
+      list.forEach(function (row) {
+        var li = el('li');
+        li.appendChild(el('span', 'lb-name', row[0]));
+        var bar = el('span', 'lb-bar');
+        var fill = el('span', 'lb-fill');
+        fill.style.display = 'block';
+        fill.style.inlineSize = (row[1] / max * 82) + '%';
+        bar.appendChild(fill);
+        var val = el('span', 'lb-val', fmt(row[1]));
+        val.style.insetInlineStart = (row[1] / max * 82) + '%';
+        bar.appendChild(val);
+        li.appendChild(bar);
+        ol.appendChild(li);
+      });
+    })();
+
+    // ── Genre stream ──
+    var shares = years.map(function (y) {
+      var row = { year: y };
+      GROUPS.forEach(function (g) { row[g.key] = 0; });
+      DATA.yearGenres[y].artists.forEach(function (a) {
+        var gs = groupsOf(a.f);
+        gs.forEach(function (g) { row[g] += a.p / gs.length; });
+      });
+      var total = GROUPS.reduce(function (s, g) { return s + row[g.key]; }, 0) || 1;
+      GROUPS.forEach(function (g) { row[g.key] = row[g.key] / total; });
+      return row;
+    });
+
+    (function () {
+      var W = 1200, H = 440, m = { t: 16, r: 24, b: 34, l: 24 };
+      var svg = d3.select('#stream-chart').attr('viewBox', '0 0 ' + W + ' ' + H);
+      var keys = GROUPS.map(function (g) { return g.key; });
+      var series = d3.stack().keys(keys).offset(d3.stackOffsetWiggle).order(d3.stackOrderNone)(shares);
+      var x = d3.scalePoint().domain(years).range([m.l, W - m.r]);
+      var y = d3.scaleLinear()
+        .domain([d3.min(series, function (s) { return d3.min(s, function (d) { return d[0]; }); }),
+                 d3.max(series, function (s) { return d3.max(s, function (d) { return d[1]; }); })])
+        .range([H - m.b, m.t]);
+      var area = d3.area().x(function (d, i) { return x(years[i]); })
+        .y0(function (d) { return y(d[0]); }).y1(function (d) { return y(d[1]); }).curve(d3.curveCatmullRom.alpha(0.5));
+
+      svg.selectAll('.stream-area').data(series).join('path')
+        .attr('class', 'stream-area').attr('d', area)
+        .style('fill', function (d) { return GROUP[d.key].color; })
+        .on('mousemove', function (evt, d) {
+          var mx = d3.pointer(evt)[0];
+          var yr = years.reduce(function (a, b) { return Math.abs(x(b) - mx) < Math.abs(x(a) - mx) ? b : a; });
+          var row = shares[years.indexOf(yr)];
+          var nodes = [tipLine(GROUP[d.key].label + ', ' + yr, true, GROUP[d.key].color),
+                       tipLine(Math.round(row[d.key] * 100) + '% of the top 15')];
+          DATA.yearGenres[yr].artists.forEach(function (a) {
+            if (groupsOf(a.f).indexOf(d.key) !== -1) nodes.push(tipLine(a.n + ' · ' + a.p));
+          });
+          showTip(evt, nodes);
+        })
+        .on('mouseleave', hideTip);
+
+      // Direct labels on each band at its widest year, when the band is wide enough to hold one.
+      var placed = [];
+      series.forEach(function (s) {
+        var order = s.map(function (d, i) { return i; })
+          .filter(function (i) { return i > 1 && i < s.length - 2; })
+          .sort(function (a, b) { return (s[b][1] - s[b][0]) - (s[a][1] - s[a][0]); });
+        for (var k = 0; k < order.length; k++) {
+          var i = order[k];
+          if (y(s[i][0]) - y(s[i][1]) < 26) return;
+          var text = GROUP[s.key].short;
+          var w = text.length * 7.4 + 12, cx = x(years[i]), cy = (y(s[i][0]) + y(s[i][1])) / 2;
+          var box = { l: cx - w / 2, r: cx + w / 2, t: cy - 10, b: cy + 10 };
+          var hit = placed.some(function (p) { return box.l < p.r && box.r > p.l && box.t < p.b && box.b > p.t; });
+          if (hit) continue;
+          placed.push(box);
+          svg.append('text').attr('class', 'stream-label').attr('x', cx).attr('y', cy).attr('dy', '0.35em')
+            .attr('text-anchor', 'middle').text(text);
+          return;
+        }
+      });
+
+      svg.append('g').selectAll('text').data(years).join('text')
+        .attr('class', 'axis-label').attr('x', function (d) { return x(d); }).attr('y', H - 8)
+        .attr('text-anchor', 'middle').text(function (d) { return '’' + d.slice(2); });
+
+      var legend = document.getElementById('stream-legend');
+      GROUPS.forEach(function (g) {
+        var li = el('li');
+        var sw = el('i'); sw.style.background = g.color;
+        li.appendChild(sw);
+        li.appendChild(document.createTextNode(g.label));
+        legend.appendChild(li);
+      });
+
+      var table = document.getElementById('genre-table');
+      var thead = el('thead'), hr = el('tr');
+      hr.appendChild(el('th', null, 'Year'));
+      GROUPS.forEach(function (g) { var th = el('th', null, g.label); th.scope = 'col'; hr.appendChild(th); });
+      thead.appendChild(hr); table.appendChild(thead);
+      var tb = el('tbody');
+      shares.forEach(function (row) {
+        var tr = el('tr');
+        tr.appendChild(el('td', null, row.year));
+        GROUPS.forEach(function (g) { tr.appendChild(el('td', null, Math.round(row[g.key] * 100) + '%')); });
+        tb.appendChild(tr);
+      });
+      table.appendChild(tb);
+    })();
+
+    // ── Over the years ──
+    (function () {
+      var entries = Object.entries(DATA.multiYear)
+        .filter(function (e) { return Object.keys(e[1].y).length >= 2; })
+        .sort(function (a, b) {
+          var ay = Object.keys(a[1].y).sort(), by = Object.keys(b[1].y).sort();
+          return by.length - ay.length || ay[0].localeCompare(by[0]);
+        })
+        .slice(0, 30);
+      var rowH = 24, W = 1200, m = { t: 8, r: 24, b: 34, l: 190 };
+      var H = m.t + m.b + entries.length * rowH;
+      var svg = d3.select('#bump-chart').attr('viewBox', '0 0 ' + W + ' ' + H);
+      var x = d3.scalePoint().domain(years).range([m.l + 10, W - m.r]);
+      entries.forEach(function (e, i) {
+        var name = e[0], d = e[1];
+        var cy = m.t + i * rowH + rowH / 2;
+        var pts = Object.keys(d.y).sort().map(function (yr) { return { year: yr, plays: d.y[yr] }; });
+        var color = groupColor(d.f);
+        var row = svg.append('g').attr('class', 'bump-row');
+        row.append('line').attr('class', 'bump-line').attr('x1', x(pts[0].year)).attr('x2', x(pts[pts.length - 1].year))
+          .attr('y1', cy).attr('y2', cy).style('stroke', color);
+        pts.forEach(function (p) {
+          row.append('circle').attr('class', 'bump-dot').attr('cx', x(p.year)).attr('cy', cy)
+            .attr('r', Math.max(4, Math.min(9, Math.sqrt(p.plays) / 2))).style('fill', color);
+        });
+        row.append('text').attr('class', 'bump-name').attr('x', m.l - 4).attr('y', cy).attr('dy', '0.35em')
+          .attr('text-anchor', 'end').text(name);
+        row.append('rect').attr('class', 'bump-hit').attr('x', 0).attr('y', cy - rowH / 2).attr('width', W).attr('height', rowH)
+          .on('mousemove', function (evt) {
+            var total = pts.reduce(function (s, p) { return s + p.plays; }, 0);
+            var nodes = [tipLine(name, true, color), tipLine(genreText(d.f)),
+                         tipLine(fmt(total) + ' plays in ' + pts.length + ' top-15 years')];
+            pts.forEach(function (p) { nodes.push(tipLine(p.year + ': ' + p.plays)); });
+            showTip(evt, nodes);
+          })
+          .on('mouseleave', hideTip);
+      });
+      svg.append('g').selectAll('text').data(years).join('text')
+        .attr('class', 'axis-label').attr('x', function (d) { return x(d); }).attr('y', H - 10)
+        .attr('text-anchor', 'middle').text(function (d) { return '’' + d.slice(2); });
+
+      // The lifers: longest spans from first to last top-15 year.
+      var box = document.getElementById('lifers-callout');
+      var lifers = Object.entries(DATA.multiYear).map(function (e) {
+        var ks = Object.keys(e[1].y).sort();
+        var total = ks.reduce(function (s, k) { return s + e[1].y[k]; }, 0);
+        return { name: e[0], count: ks.length, first: ks[0], last: ks[ks.length - 1], total: total };
+      }).filter(function (a) { return a.count >= 4; })
+        .sort(function (a, b) { return b.count - a.count || b.total - a.total; }).slice(0, 8);
+      if (!lifers.length) return;
+      box.appendChild(el('h3', null, 'The lifers'));
+      var ul = el('ul', 'rows');
+      lifers.forEach(function (a) {
+        var li = el('li');
+        li.appendChild(el('span', 'row-name', a.name));
+        li.appendChild(el('span', 'row-num', a.first + ' to ' + a.last));
+        li.appendChild(el('span', 'row-meta', 'Top 15 in ' + a.count + ' years, ' + fmt(a.total) + ' plays in those years'));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    })();
+
+    // ── Top songs by year ──
+    (function () {
+      var picker = document.getElementById('year-picker');
+      var list = document.getElementById('tracks-grid');
+      var btns = [];
+      function show(year) {
+        btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.year === year)); });
+        list.replaceChildren();
+        document.getElementById('songs-year').textContent = year;
+        list.setAttribute('aria-label', 'Top songs of ' + year);
+        (DATA.tracks[year] || []).slice(0, 5).forEach(function (t) {
+          var li = el('li');
+          li.appendChild(playButton(t.artist, t.name, ''));
+          var name = el('span', 'song-name', t.name);
+          name.appendChild(el('span', 'song-artist', t.artist));
+          li.appendChild(name);
+          li.appendChild(el('span', 'song-plays', t.plays + ' plays'));
+          list.appendChild(li);
+        });
+      }
+      years.forEach(function (y) {
+        if (!DATA.tracks[y] || !DATA.tracks[y].length) return;
+        var b = el('button', 'year-btn', y);
+        b.type = 'button';
+        b.dataset.year = y;
+        b.addEventListener('click', function () { show(y); });
+        picker.appendChild(b);
+        btns.push(b);
+      });
+      show('2019');
+    })();
+
+    // ── Out of heavy rotation ──
+    (function () {
+      var ul = document.getElementById('fallen-grid');
+      var byArtist = {};
+      years.forEach(function (y) {
+        DATA.yearGenres[y].artists.forEach(function (a) {
+          if (!byArtist[a.n]) byArtist[a.n] = { plays: {}, f: a.f };
+          byArtist[a.n].plays[y] = a.p;
+        });
+      });
+      var recent = years.slice(-5);
+      var thisYear = parseInt(years[years.length - 1], 10);
+      var out = [];
+      Object.keys(byArtist).forEach(function (n) {
+        var p = byArtist[n].plays, ks = Object.keys(p);
+        var total = 0, peakY = null, peak = 0, lastY = ks.sort()[ks.length - 1], recentPlays = 0;
+        ks.forEach(function (k) {
+          total += p[k];
+          if (recent.indexOf(k) !== -1) recentPlays += p[k];
+          if (p[k] > peak) { peak = p[k]; peakY = k; }
+        });
+        if (total >= 150 && recentPlays === 0 && peak >= 50 && thisYear - parseInt(lastY, 10) >= 4) {
+          out.push({ n: n, f: byArtist[n].f, total: total, peak: peak, peakY: peakY, lastY: lastY, count: ks.length });
+        }
+      });
+      out.sort(function (a, b) { return b.total - a.total; }).slice(0, 12).forEach(function (a) {
+        var li = el('li');
+        var name = el('span', 'row-name');
+        var sw = el('i'); sw.style.background = groupColor(a.f); sw.setAttribute('aria-hidden', 'true');
+        name.appendChild(sw); name.appendChild(document.createTextNode(a.n));
+        li.appendChild(name);
+        li.appendChild(el('span', 'row-num', 'Peak ' + a.peakY));
+        li.appendChild(el('span', 'row-meta', a.peak + ' plays at the peak, last in the top 15 in ' + a.lastY + ', ' + fmt(a.total) + ' plays across ' + a.count + (a.count === 1 ? ' year' : ' years')));
+        ul.appendChild(li);
+      });
+    })();
+
+    // ── One-song artists ──
+    (function () {
+      var ul = document.getElementById('one-song-list');
+      var songs = {}, totals = {};
+      years.forEach(function (y) {
+        DATA.yearGenres[y].artists.forEach(function (a) { totals[a.n] = (totals[a.n] || 0) + a.p; });
+        (DATA.tracks[y] || []).forEach(function (t) {
+          songs[t.artist] = songs[t.artist] || {};
+          songs[t.artist][t.name] = (songs[t.artist][t.name] || 0) + t.plays;
+        });
+      });
+      var out = [];
+      Object.keys(songs).forEach(function (artist) {
+        var names = Object.keys(songs[artist]);
+        if (names.length === 1 && (totals[artist] || 0) >= 50) out.push({ artist: artist, song: names[0], plays: songs[artist][names[0]] });
+      });
+      out.sort(function (a, b) { return b.plays - a.plays; }).slice(0, 15).forEach(function (a) {
+        var li = el('li');
+        li.appendChild(playButton(a.artist, a.song, ''));
+        var name = el('span', 'song-name', a.song);
+        name.appendChild(el('span', 'song-artist', a.artist));
+        li.appendChild(name);
+        li.appendChild(el('span', 'song-plays', a.plays + ' plays'));
+        ul.appendChild(li);
+      });
+    })();
+
+    // ── Same year, different universe ──
+    (function () {
+      var ul = document.getElementById('contrast-grid');
+      years.forEach(function (year) {
+        var artists = DATA.yearGenres[year].artists, best = null, maxD = 0;
         for (var i = 0; i < artists.length; i++) {
           for (var j = i + 1; j < artists.length; j++) {
             var a = artists[i], b = artists[j];
-            var shared = a.f.filter(function(f) { return b.f.includes(f); }).length;
-            var total = new Set(a.f.concat(b.f)).size;
-            var dist = total - shared;
-            if (dist > maxDist || (dist === maxDist && a.p + b.p > (best ? best[0].p + best[1].p : 0))) {
-              maxDist = dist; best = [a, b];
-            }
+            var shared = a.f.filter(function (f) { return b.f.indexOf(f) !== -1; }).length;
+            var dist = new Set(a.f.concat(b.f)).size - shared;
+            if (dist > maxD || (dist === maxD && best && a.p + b.p > best[0].p + best[1].p)) { maxD = dist; best = [a, b]; }
           }
         }
-        if (best && maxDist >= 2) {
-          var card = document.createElement('div');
-          card.className = 'contrast-card';
-
-          var yearDiv = document.createElement('div');
-          yearDiv.className = 'cc-year';
-          yearDiv.textContent = year;
-          card.appendChild(yearDiv);
-
-          var pair = document.createElement('div');
-          pair.className = 'cc-pair';
-
-          [0, 1].forEach(function(idx) {
-            if (idx === 1) {
-              var vs = document.createElement('div');
-              vs.className = 'cc-vs';
-              vs.textContent = '+';
-              pair.appendChild(vs);
-            }
-            var side = document.createElement('div');
-            side.className = 'cc-artist';
-            var nm = document.createElement('div');
-            nm.className = 'cc-name';
-            nm.style.color = COLORS[best[idx].f[0]] || '#ccc';
-            nm.textContent = best[idx].n;
-            side.appendChild(nm);
-            var genre = document.createElement('div');
-            genre.className = 'cc-genre';
-            genre.textContent = best[idx].f.join(", ");
-            side.appendChild(genre);
-            var count = document.createElement('div');
-            count.className = 'cc-count';
-            count.textContent = best[idx].p + ' plays';
-            side.appendChild(count);
-            pair.appendChild(side);
-          });
-
-          card.appendChild(pair);
-          grid.appendChild(card);
-        }
+        if (!best || maxD < 2) return;
+        var li = el('li');
+        li.appendChild(el('span', 'pair-year', year));
+        var names = el('span', 'pair-names');
+        names.appendChild(document.createTextNode(best[0].n));
+        names.appendChild(el('span', 'with', 'with'));
+        names.appendChild(document.createTextNode(best[1].n));
+        names.appendChild(el('span', 'pair-genres', genreText(best[0].f) + ' / ' + genreText(best[1].f)));
+        li.appendChild(names);
+        ul.appendChild(li);
       });
     })();
 
     // ── The Shelf ──
-    (function() {
-      var grid = document.getElementById('vinyl-grid');
-      var items = DATA.vinyl.inTop.slice().sort(function(a, b) { return b.total_plays - a.total_plays; });
-      items.forEach(function(v) {
-        var item = document.createElement('div');
-        item.className = 'vinyl-item';
-
-        var artist = document.createElement('div');
-        artist.className = 'vi-artist';
-        artist.textContent = v.artist;
-        item.appendChild(artist);
-
-        var album = document.createElement('div');
-        album.className = 'vi-album';
-        album.textContent = v.album;
-        item.appendChild(album);
-
-        var meta = document.createElement('div');
-        meta.className = 'vi-meta';
-
-        // Format label
-        var fmt = v.format || (v.date_added === 'bandcamp' ? 'digital' : v.date_added === 'cd' ? 'cd' : 'vinyl');
-        var fmtSpan = document.createElement('span');
-        fmtSpan.style.color = fmt === 'digital' ? '#38bdf8' : fmt === 'cd' ? '#a78bfa' : '#666';
-        fmtSpan.textContent = fmt;
-        meta.appendChild(fmtSpan);
-
-        if (v.total_plays > 0) {
-          var scrobbles = document.createElement('span');
-          scrobbles.className = 'vi-scrobbles';
-          scrobbles.textContent = v.total_plays + ' scrobbles';
-          meta.appendChild(scrobbles);
-        }
-        if (v.years_in_top && v.years_in_top.length > 0) {
-          var yrs = document.createElement('span');
-          yrs.className = 'vi-years';
-          yrs.textContent = 'top 15 in ' + v.years_in_top.join(", ");
-          meta.appendChild(yrs);
-        }
-        item.appendChild(meta);
-
-        grid.appendChild(item);
+    (function () {
+      var ul = document.getElementById('vinyl-grid');
+      DATA.vinyl.inTop.slice().sort(function (a, b) { return b.total_plays - a.total_plays; }).forEach(function (v) {
+        var li = el('li');
+        li.appendChild(el('span', 'row-name', v.album));
+        var meta = [v.artist];
+        var fmtName = v.format || (v.date_added === 'bandcamp' ? 'digital' : v.date_added === 'cd' ? 'CD' : 'vinyl');
+        meta.push(fmtName === 'cd' ? 'CD' : fmtName);
+        if (v.total_plays > 0) meta.push(fmt(v.total_plays) + ' plays');
+        if (v.years_in_top && v.years_in_top.length) meta.push('top 15 in ' + v.years_in_top.join(', '));
+        li.appendChild(el('span', 'row-meta', meta.join(' · ')));
+        ul.appendChild(li);
       });
     })();
 
-    // ── Across The Decades ──
-    (function() {
-      var grid = document.getElementById('decades-grid');
-      if (!DATA.musicDecades) return;
-      var allDecades = Object.keys(DATA.musicDecades).sort();
-      var maxPlays = Math.max.apply(null, allDecades.map(function(dec) { return DATA.musicDecades[dec].plays; }));
-
-      allDecades.forEach(function(dec) {
-        var ddata = DATA.musicDecades[dec];
-        var card = document.createElement('div');
-        card.className = 'decade-card';
-
-        var label = document.createElement('div');
-        label.className = 'dc-label';
-        label.textContent = dec;
-        card.appendChild(label);
-
-        var stats = document.createElement('div');
-        stats.className = 'dc-years';
-        stats.textContent = ddata.plays.toLocaleString() + ' plays \u00B7 ' + ddata.artist_count + ' artists';
-        card.appendChild(stats);
-
-        // Bar showing relative weight
-        var barRow = document.createElement('div');
-        barRow.className = 'dc-genre';
-        var bar = document.createElement('div');
-        bar.className = 'dc-bar';
-        bar.style.width = Math.round((ddata.plays / maxPlays) * 160) + 'px';
-        bar.style.background = '#ff6b35';
-        barRow.appendChild(bar);
-        card.appendChild(barRow);
-
-        // Sample artists
-        var sample = document.createElement('div');
-        sample.className = 'dc-years';
-        sample.style.marginTop = '0.5rem';
-        sample.textContent = ddata.sample_artists.join(', ');
-        card.appendChild(sample);
-
-        grid.appendChild(card);
+    // ── Deep cuts ──
+    (function () {
+      var ul = document.getElementById('obscure-list');
+      DATA.obscureGems.forEach(function (g) {
+        var li = el('li');
+        var name = el('span', 'row-name');
+        var sw = el('i'); sw.style.background = groupColor(g.families); sw.setAttribute('aria-hidden', 'true');
+        name.appendChild(sw); name.appendChild(document.createTextNode(g.name));
+        li.appendChild(name);
+        li.appendChild(el('span', 'row-num', fmt(g.listeners) + ' listeners'));
+        li.appendChild(el('span', 'row-meta', g.your_plays + ' of my plays · ' + g.tags.join(', ') + ' · top 15 in ' + g.years.join(', ')));
+        ul.appendChild(li);
       });
     })();
 
-    // ── Fun Facts ──
-    (function() {
-      var grid = document.getElementById('facts-grid');
-      DATA.funFacts.forEach(function(fact) {
-        var card = document.createElement('div');
-        card.className = 'fact-card';
-
-        var label = document.createElement('div');
-        label.className = 'fc-label';
-        var value = document.createElement('div');
-        value.className = 'fc-value';
-        var detail = document.createElement('div');
-        detail.className = 'fc-detail';
-
-        if (fact.type === 'biggest_obsession') {
-          label.textContent = 'Biggest single-year obsession';
-          value.textContent = fact.data.name;
-          detail.textContent = fact.data.plays + ' plays in ' + fact.data.year;
-        } else if (fact.type === 'longest_running') {
-          label.textContent = 'Longest-running top 15 artist';
-          value.textContent = fact.data.name;
-          detail.textContent = fact.data.years + ' years (' + fact.data.span + ')';
-        } else if (fact.type === 'classical_outlier') {
-          label.textContent = 'The classical outlier';
-          value.textContent = fact.data.name;
-          detail.textContent = fact.data.detail + ' (' + fact.data.plays + ' plays, ' + fact.data.year + ')';
-        } else if (fact.type === 'deepest_devotion') {
-          label.textContent = 'Deepest devotion';
-          value.textContent = fact.data.name;
-          detail.textContent = fact.data.your_plays + ' of your plays \u00B7 ' + fact.data.listeners.toLocaleString() + ' listeners worldwide';
-        } else if (fact.type === 'widest_year') {
-          label.textContent = 'Widest year';
-          value.textContent = fact.data.year;
-          detail.textContent = fact.data.families + ' genre families in your top 15';
-        }
-
-        card.appendChild(label);
-        card.appendChild(value);
-        card.appendChild(detail);
-        grid.appendChild(card);
+    // ── Records and outliers ──
+    (function () {
+      var dl = document.getElementById('facts-grid');
+      var LABELS = {
+        biggest_obsession: 'Biggest single-year run',
+        longest_running: 'Most years in the top 15',
+        classical_outlier: 'The classical outlier',
+        deepest_devotion: 'Deepest devotion',
+        widest_year: 'Widest year'
+      };
+      DATA.funFacts.forEach(function (f) {
+        var d = f.data, value, detail;
+        if (f.type === 'biggest_obsession') { value = d.name; detail = d.plays + ' plays in ' + d.year; }
+        else if (f.type === 'longest_running') { value = d.name; detail = d.years + ' years between ' + d.span.replace('-', ' and '); }
+        else if (f.type === 'classical_outlier') { value = d.name; detail = d.plays + ' plays in ' + d.year + '. ' + d.detail + '.'; }
+        else if (f.type === 'deepest_devotion') { value = d.name; detail = d.your_plays + ' of my plays, ' + fmt(d.listeners) + ' listeners worldwide'; }
+        else if (f.type === 'widest_year') { value = d.year; detail = d.families + ' genre families in one top 15'; }
+        else return;
+        var wrap = el('div');
+        wrap.appendChild(el('dt', null, LABELS[f.type]));
+        wrap.appendChild(el('dd', 'fact-value', value));
+        wrap.appendChild(el('dd', 'fact-detail', detail));
+        dl.appendChild(wrap);
       });
     })();
-
-  })
-  .catch(function(err) {
-    console.error('Failed to load viz_data.json:', err);
-  });
+  }
+})();
