@@ -458,7 +458,7 @@
       }).filter(function (a) { return a.count >= 4; })
         .sort(function (a, b) { return b.count - a.count || b.total - a.total; }).slice(0, 8);
       if (!lifers.length) return;
-      box.appendChild(el('h3', null, 'The lifers'));
+      box.appendChild(el('h3', null, 'Most years in my top 15'));
       var ul = el('ul', 'rows');
       lifers.forEach(function (a) {
         var li = el('li');
@@ -627,11 +627,11 @@
     (function () {
       var dl = document.getElementById('facts-grid');
       var LABELS = {
-        biggest_obsession: 'Biggest single-year run',
-        longest_running: 'Most years in the top 15',
-        classical_outlier: 'The classical outlier',
-        deepest_devotion: 'Deepest devotion',
-        widest_year: 'Widest year'
+        biggest_obsession: 'Most plays in one year',
+        longest_running: 'Longest span in my top 15',
+        classical_outlier: 'Classical in my top 15',
+        deepest_devotion: 'Most plays per listener worldwide',
+        widest_year: 'Most genres in one year'
       };
       DATA.funFacts.forEach(function (f) {
         var d = f.data, value, detail;

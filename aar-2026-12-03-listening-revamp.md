@@ -31,3 +31,11 @@
 ## Open items for Ron
 - His own paragraphs keep their five em dashes, left as written.
 - The data refresh is a dated snapshot. A scheduled refresh needs a GitHub Action with the Last.fm key as a secret.
+
+## Follow-up: headings (same day)
+**Instruction:** "you'd ned to use ap style to redo the headers and humanizer skill to fix them https://github.com/blader/humanizer as it reads still too close to slop in the navigational headers"
+
+- Every heading, nav label and fact label moved to AP headline style: sentence case, numerals, no title case.
+- Applied humanizer §20 (a heading names what the section holds, never written for effect) and §24 (no lede that restates its heading). Headings written for effect ("A photo finish at the top", "Same year, different universe", "Over the years", "The lifers") now name their content.
+- Two ledes rewritten so they add facts instead of repeating the new headings. Ron's own ledes stay as written.
+- Re-rendered light, dark and mobile: no console errors, no horizontal scroll.
