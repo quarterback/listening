@@ -50,6 +50,31 @@
 
 <main id="main-content">
 
+<section class="tv" id="tv" aria-label="Music videos from each year, 2005 to 2026">
+  <div class="tv-screen" role="img" aria-label="Music video">
+    <video class="tv-video tv-video-a" muted playsinline preload="auto" aria-hidden="true"></video>
+    <video class="tv-video tv-video-b" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="tv-scan" aria-hidden="true"></div>
+    <div class="tv-bubbles" aria-hidden="true"></div>
+  </div>
+  <p class="tv-bug" aria-hidden="true"><span>RB</span>listening</p>
+  <div class="tv-chyron" aria-live="polite">
+    <p class="tv-year"></p>
+    <div class="tv-card">
+      <p class="tv-artist"></p>
+      <p class="tv-song"></p>
+      <p class="tv-stat"></p>
+    </div>
+  </div>
+  <div class="tv-controls">
+    <button type="button" class="tv-btn tv-btn--start" data-tv="start" hidden>Play the videos</button>
+    <button type="button" class="tv-btn" data-tv="sound" aria-pressed="false">Sound on</button>
+    <button type="button" class="tv-btn" data-tv="pause" aria-pressed="false">Pause</button>
+    <button type="button" class="tv-btn" data-tv="next">Next year</button>
+    <a class="tv-btn tv-btn--skip" href="#top">Skip to the story</a>
+  </div>
+</section>
+
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="shell">
     <h1 id="hero-title">Ron's musical<br>retrospective</h1>
@@ -217,8 +242,17 @@
 
 <div class="tooltip" id="tooltip" role="tooltip" popover="manual"></div>
 <audio id="global-audio" preload="none"></audio>
+<dialog class="watch" id="watch" aria-labelledby="watch-title">
+  <video controls playsinline></video>
+  <div class="watch-bar">
+    <div><p class="watch-title" id="watch-title"></p><p class="watch-meta"></p></div>
+    <button type="button" class="tv-btn" data-watch="close">Close</button>
+  </div>
+</dialog>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="app.js"></script>
+<script src="tv.js"></script>
 </body>
 </html>

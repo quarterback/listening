@@ -487,6 +487,14 @@
           name.appendChild(el('span', 'song-artist', t.artist));
           li.appendChild(name);
           li.appendChild(el('span', 'song-plays', t.plays + ' plays'));
+          var watch = el('button', 'watch-btn');
+          watch.type = 'button';
+          watch.setAttribute('aria-label', 'Watch the music video for ' + t.name + ' by ' + t.artist);
+          watch.appendChild(el('span', 'watch-text', 'Watch'));
+          watch.addEventListener('click', function () {
+            if (window.watchVideo) window.watchVideo(t.artist, t.name, t.plays, year, watch);
+          });
+          li.appendChild(watch);
           list.appendChild(li);
         });
       }

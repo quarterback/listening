@@ -39,3 +39,14 @@
 - Applied humanizer §20 (a heading names what the section holds, never written for effect) and §24 (no lede that restates its heading). Headings written for effect ("A photo finish at the top", "Same year, different universe", "Over the years", "The lifers") now name their content.
 - Two ledes rewritten so they add facts instead of repeating the new headings. Ron's own ledes stay as written.
 - Re-rendered light, dark and mobile: no console errors, no horizontal scroll.
+
+## Follow-up: music video cold open (same day)
+**Instruction:** "is there any kind of cool JS/HTML5/CSS thing i can do at the top of the page that makes more of a vh1 STYLE entry into this or can use video at all anywhere in here including music videos or something?"
+
+- Found that Apple's iTunes Search API returns 30-second music video previews (640x480 .m4v) with no key. Confirmed one plays muted and inline from listening.ronbronson.com in Ron's Chrome.
+- Added a full-bleed cold open above the hero (docs/tv.js): one video per year from 2005 on, preferring a video of that year's most-played songs and falling back to a top-15 artist. A lower third shows year, artist, song and plays. Fact bubbles pop over each clip with that year's numbers. Muted autoplay with Sound on, Pause, Next year and Skip to the story controls; it pauses offscreen, waits for a click under reduced motion and hides itself if the lookup fails.
+- The reel lives in viz_data.json as `videos` (track IDs only). The page makes one iTunes Lookup request per visit to get the current preview links.
+- Added a Watch button to each song in Most-played songs by year. It searches for that exact song's video and plays it in a `<dialog>` with sound.
+- Tested the layout at 1440 and 390 with a stand-in clip: no console errors.
+
+**Gaps:** 2021, 2023 and 2026 have no clip yet. Apple's search started refusing requests from Ron's connection partway through (HTTP 403 rate limit), so Dry Cleaning "Scratchcard Lanyard" (2021) and Ulrika Spacek "Picto" (2026), both confirmed to exist earlier in the session, still need their track IDs added.
