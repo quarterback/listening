@@ -74,3 +74,29 @@
 
 - The top bar now reads "Video Music Cube" with "A musical retrospective from Ron Bronson" under it, beside the cube. Spelling of "musical" corrected from the instruction.
 - On the smallest phones the byline wraps to a second line. Rechecked all seven screen sizes: nothing runs past the screen edge.
+
+## Follow-up: speed, 2026 favorites, radio section, header name (Dec. 4, 2026)
+**Instructions:** "It loads bit slow on mobile"; "Can it pick some 2026 faves at the end? Like until i have the song I want?"; "this thing doesn't ibcluding my mixcloud episodes of my radio show and i'd love to figure out how to tease that out somewhere in a section"; "Maybe the name should be Ron Bronson's video music cube and remove the retrospective thing ... this thing should be using custom fonts not stock ones, keep vmc logo the same"; plus Ron's own copy for the radio section.
+
+**Speed**
+- The video screen no longer waits for viz_data.json or D3. Its reel and fact bubbles are baked into index.html (`#vmc-reel`, built by scripts/build_reel.py), so it needs one iTunes lookup to start.
+- The title card and the video's artwork show as soon as a clip is picked; the video fades in when it actually plays. Clip timers start on play, so slow connections no longer cut clips short.
+- Only the clip on screen loads. The next clip starts loading 10 seconds into the current one.
+- Fixed a bug that popped fact bubbles and an empty title card before the first video played (seen in Ron's phone screenshot).
+- All scripts are deferred. Fonts are subset to Latin and served as woff2: 728 KB down to 340 KB, including the two new Formula faces. Dropped the unused Neue Montreal Book and Book Italic.
+- Throttled phone test (1.6 Mbps, 150 ms latency): title card at 1.4 seconds, down from 5.0 seconds before the change.
+
+**Reel**
+- 2021: Dry Cleaning, "Scratchcard Lanyard." 2023: Cécile McLorin Salvant, "D'un feu secret."
+- 2026 closes the reel with five favorites until Ron picks one song: Water From Your Eyes, French Police, Westside Cowboy, Katie Tupper ("Disappear," his most-played 2026 song) and Ulrika Spacek ("Picto," his No. 1 2026 artist). To change them, edit `videos` in docs/viz_data.json and run scripts/build_reel.py.
+- 26 clips total; every year from 2005 to 2026 now has one.
+
+**Radio**
+- New section, The Sound Bulletin, after the shelf, with Ron's copy as written (typos fixed: "doing," "Bloomington," "TV," "Mixcloud").
+- The latest six episodes come live from Mixcloud's public API once the section is near the screen, with a baked fallback. Episode dates are shown in AP style. The Mixcloud player loads only after a click. "Radio" added to the nav.
+
+**Header**
+- Name is now "Ron Bronson's Video Music Cube" in PP Formula Extended (Medium over Bold), with the byline removed. The cube logo is unchanged. The page title, meta description and hero heading are unchanged.
+- The section nav hides below 1,100 pixels so the wider lockup fits.
+
+Rechecked all seven screen sizes: nothing runs past the screen edge.

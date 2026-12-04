@@ -19,7 +19,8 @@
 <meta name="twitter:image" content="https://listening.ronbronson.com/og-image.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preload" href="fonts/PPNeueMontreal-Black.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/PPNeueMontreal-Book.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/PPFormula-ExtendedBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/PPNeueMontreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>
   /* Apply a saved colorway before first paint. */
@@ -38,7 +39,7 @@
       <text class="vmc-l vmc-on-top" transform="matrix(0.866 -0.5 0.866 0.5 13.6 29)" x="21" y="30" text-anchor="middle">V</text>
       <text class="vmc-l vmc-on-left" transform="matrix(0.866 0.5 0 1 13.6 29)" x="21" y="32" text-anchor="middle">M</text>
       <text class="vmc-l vmc-on-right" transform="matrix(0.866 -0.5 0 1 50 50)" x="21" y="32" text-anchor="middle">C</text>
-    </svg><span class="bar-title"><span class="bar-vmc">Video Music Cube</span><span class="bar-by">A musical retrospective from Ron Bronson</span></span></a>
+    </svg><span class="bar-title"><span class="bar-owner">Ron Bronson&rsquo;s</span><span class="bar-vmc">Video Music Cube</span></span></a>
   <nav class="bar-nav" aria-label="Sections">
     <a href="#records">Records</a>
     <a href="#before">Before Last.fm</a>
@@ -47,6 +48,7 @@
     <a href="#palette">Genres</a>
     <a href="#songs">Songs</a>
     <a href="#shelf">Shelf</a>
+    <a href="#radio">Radio</a>
     <a href="#deep">Small audiences</a>
   </nav>
   <div class="swatches" role="group" aria-label="Colorway">
@@ -59,8 +61,9 @@
 
 <section class="tv" id="tv" aria-label="Video Music Cube: music videos from each year, 2005 to 2026">
   <div class="tv-screen" role="img" aria-label="Music video">
-    <video class="tv-video tv-video-a" muted playsinline preload="auto" aria-hidden="true"></video>
-    <video class="tv-video tv-video-b" muted playsinline preload="auto" aria-hidden="true"></video>
+    <div class="tv-poster" aria-hidden="true"></div>
+    <video class="tv-video tv-video-a" muted playsinline preload="none" aria-hidden="true"></video>
+    <video class="tv-video tv-video-b" muted playsinline preload="none" aria-hidden="true"></video>
     <div class="tv-scan" aria-hidden="true"></div>
     <div class="tv-bubbles" aria-hidden="true"></div>
   </div>
@@ -91,6 +94,7 @@
     <a class="tv-btn tv-btn--skip" href="#top">Skip to the story</a>
   </div>
 </section>
+<script type="application/json" id="vmc-reel">[{"year":"2005","kind":"song","artist":"Coheed and Cambria","id":1010516124,"vt":"Ten Speed (Of God's Blood & Burial)","plays":24,"song":"Ten Speed (of God's Blood & Burial)","facts":["2,209 plays logged in 2005.","“Ten Speed (of God's Blood & Burial)” is my most-played song of 2005.","No. 1 in my 2005 top 15 with 152 plays."]},{"year":"2006","kind":"artist","artist":"Zero 7","id":1895391955,"vt":"Destiny (feat. Sia & Sophie Barker)","plays":285,"facts":["19,766 plays logged in 2006.","No. 1 artist of 2006: The Appleseed Cast, 299 plays.","Most-played song of 2006: “You've Escaped,” 57 times."]},{"year":"2007","kind":"song","artist":"Amy Winehouse","id":1445840188,"vt":"Tears Dry On Their Own","plays":31,"song":"Tears Dry on Their Own","facts":["9,534 plays logged in 2007.","No. 1 artist of 2007: Laura Veirs, 130 plays.","“Tears Dry on Their Own” is my most-played song of 2007."]},{"year":"2008","kind":"song","artist":"Nicole Atkins","id":274036147,"vt":"Maybe Tonight","plays":21,"song":"Maybe Tonight","facts":["9,277 plays logged in 2008.","No. 1 artist of 2008: Circa Survive, 166 plays.","Far-Less made my top 15 with 42,366 listeners worldwide."]},{"year":"2009","kind":"song","artist":"Margot & the Nuclear So and So's","id":296009655,"vt":"As Tall As Cliffs","plays":10,"song":"As Tall as Cliffs","facts":["8,396 plays logged in 2009.","No. 1 artist of 2009: Death Cab for Cutie, 70 plays.","Most-played song of 2009: “Middle Cyclone,” 16 times."]},{"year":"2010","kind":"song","artist":"Incubus","id":1538363890,"vt":"Dig","plays":18,"song":"Dig","facts":["10,378 plays logged in 2010.","No. 1 artist of 2010: Interpol, 187 plays.","Most-played song of 2010: “Echoes,” 25 times."]},{"year":"2011","kind":"song","artist":"The Dangerous Summer","id":513412959,"vt":"Work In Progress","plays":26,"song":"Work In Progress","facts":["18,557 plays logged in 2011.","No. 1 artist of 2011: Wye Oak, 363 plays.","Most-played song of 2011: “Civilian,” 36 times."]},{"year":"2012","kind":"song","artist":"Santigold","id":513473429,"vt":"Disparate Youth","plays":32,"song":"Disparate Youth","facts":["25,503 plays logged in 2012.","No. 1 artist of 2012: Fiona Apple, 296 plays.","Most-played song of 2012: “You Don't Know What Love Is,” 39 times."]},{"year":"2013","kind":"song","artist":"Toro y Moi","id":1585340776,"vt":"So Many Details","plays":25,"song":"So Many Details","facts":["20,450 plays logged in 2013.","No. 1 artist of 2013: Beach Fossils, 265 plays.","Most-played song of 2013: “In The Darkness,” 28 times."]},{"year":"2014","kind":"song","artist":"The War on Drugs","id":1417658360,"vt":"Red Eyes","plays":32,"song":"Red Eyes","facts":["18,404 plays logged in 2014.","No. 1 artist of 2014: Mogwai, 171 plays.","Water Liars made my top 15 with 48,389 listeners worldwide."]},{"year":"2015","kind":"song","artist":"Courtney Barnett","id":1370350031,"vt":"Pedestrian At Best","plays":17,"song":"Pedestrian at Best","facts":["13,493 plays logged in 2015.","No. 1 artist of 2015: Creepoid, 359 plays.","Most-played song of 2015: “American Smile,” 22 times."]},{"year":"2016","kind":"artist","artist":"Neko Case","id":1621020785,"vt":"Oh, Shadowless","plays":171,"facts":["26,418 plays logged in 2016.","No. 1 artist of 2016: Nothing, 177 plays.","Most-played song of 2016: “All In The Value,” 23 times."]},{"year":"2017","kind":"song","artist":"Beach Fossils","id":6820678997,"vt":"Sugar","plays":23,"song":"Sugar","facts":["25,082 plays logged in 2017.","No. 1 artist of 2017: Chastity Belt, 287 plays.","Most-played song of 2017: “Dull,” 30 times."]},{"year":"2018","kind":"artist","artist":"Beach Fossils","id":1896789783,"vt":"Don't Fade Away","plays":163,"facts":["22,278 plays logged in 2018.","Most-played song of 2018: “Mrs. Cold,” 28 times.","Hurula made my top 15 with 39,169 listeners worldwide."]},{"year":"2019","kind":"artist","artist":"Chastity Belt","id":1473039292,"vt":"Ann's Jam","plays":154,"facts":["32,842 plays logged in 2019.","No. 1 artist of 2019: Tyler, The Creator, 177 plays.","Most-played song of 2019: “EARFQUAKE,” 58 times."]},{"year":"2020","kind":"song","artist":"Khruangbin","id":1510639893,"vt":"Time (You and I)","plays":18,"song":"Time (You and I)","facts":["22,373 plays logged in 2020.","No. 1 artist of 2020: True Widow, 229 plays.","Most-played song of 2020: “Four Teeth,” 27 times."]},{"year":"2021","kind":"song","artist":"Dry Cleaning","song":"Scratchcard Lanyard","vt":"Scratchcard Lanyard","id":1540791797,"plays":23,"facts":["16,688 plays logged in 2021.","No. 1 artist of 2021: Mach-Hommy, 153 plays.","“Scratchcard Lanyard” is my most-played song of 2021."]},{"year":"2022","kind":"artist","artist":"Tempers","id":1713460542,"vt":"Love at the Mall (feat. Rem Koolhaas) [Tempers Dead Mall Remix]","plays":150,"facts":["34,797 plays logged in 2022.","No. 1 artist of 2022: Westside Gunn, 226 plays.","Most-played song of 2022: “Labor Leisure,” 26 times."]},{"year":"2023","kind":"artist","artist":"Cécile McLorin Salvant","vt":"D'un feu secret","id":1667396159,"plays":209,"facts":["49,094 plays logged in 2023.","No. 1 artist of 2023: Mach-Hommy, 383 plays.","Most-played song of 2023: “Give Me Your Love,” 39 times."]},{"year":"2024","kind":"artist","artist":"Jessica Pratt","id":1815388127,"vt":"Life Is","plays":145,"facts":["36,561 plays logged in 2024.","No. 1 artist of 2024: Cindy Lee, 278 plays.","Most-played song of 2024: “Get Your Head Out,” 18 times."]},{"year":"2025","kind":"artist","artist":"Saya Gray","id":1790602807,"vt":"LIE DOWN..","plays":124,"facts":["39,889 plays logged in 2025.","No. 1 artist of 2025: Wye Oak, 146 plays.","Most-played song of 2025: “YES IT IS,” 26 times."]},{"year":"2026","kind":"artist","artist":"Water From Your Eyes","vt":"Life Signs","id":1817664806,"plays":62,"facts":["23,566 plays logged in 2026 so far.","No. 1 artist of 2026: Ulrika Spacek, 133 plays.","Most-played song of 2026: “Disappear,” 16 times."]},{"year":"2026","kind":"artist","artist":"French Police","vt":"SILVER","id":6805643000,"plays":57,"facts":["No. 5 in my 2026 top 15 with 57 plays.","French Police made my top 15 in 3 different years.","On screen: “SILVER”."]},{"year":"2026","kind":"artist","artist":"Westside Cowboy","vt":"Alright Alright Alright","id":1820462820,"plays":55,"facts":["No. 8 in my 2026 top 15 with 55 plays.","Westside Cowboy has 136,792 listeners on all of Last.fm.","On screen: “Alright Alright Alright”."]},{"year":"2026","kind":"song","artist":"Katie Tupper","song":"Disappear","vt":"Disappear","id":1870990365,"plays":16,"facts":["“Disappear” is my most-played song of 2026."]},{"year":"2026","kind":"song","artist":"Ulrika Spacek","song":"Picto","vt":"Picto","id":1867815855,"plays":14,"facts":["“Picto” is No. 2 on my most-played songs list of 2026.","No. 1 in my 2026 top 15 with 133 plays.","Ulrika Spacek has 106,517 listeners on all of Last.fm."]}]</script>
 
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="shell">
@@ -233,6 +237,23 @@
   </div>
 </section>
 
+<section class="chapter band band--radio" id="radio" aria-labelledby="radio-title">
+  <div class="shell">
+    <h2 id="radio-title">The Sound Bulletin</h2>
+    <p class="lede">Back in college, I had a news TV show, and later had a radio station that we started out of my kitchen. Years later, I started doing news radio at WFHB in Bloomington and more recently at KBOO in Portland. In 2025, I started doing music again on KFFP Portland. My show, The Sound Bulletin, now airs infrequently, but the archives are on my <a href="https://www.mixcloud.com/908RB/">Mixcloud</a>.</p>
+    <div class="radio" id="radio-player">
+      <div class="radio-now">
+        <p class="radio-date" id="radio-date"></p>
+        <p class="radio-note" id="radio-note"></p>
+      </div>
+      <div class="radio-slot" id="radio-slot">
+        <button type="button" class="radio-play" id="radio-play"><span class="knob" aria-hidden="true">&#9654;</span><span id="radio-play-text">Play this episode</span></button>
+      </div>
+      <div class="radio-episodes" id="radio-episodes" role="group" aria-label="Pick an episode"></div>
+    </div>
+  </div>
+</section>
+
 <section class="chapter" id="deep" aria-labelledby="deep-title">
   <div class="shell">
     <h2 id="deep-title">Artists with fewer than 50,000 listeners</h2>
@@ -268,8 +289,9 @@
 </dialog>
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="app.js"></script>
-<script src="tv.js"></script>
+<script src="tv.js" defer></script>
+<script src="radio.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

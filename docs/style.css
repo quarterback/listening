@@ -13,17 +13,18 @@
    Genre hues are the eight validated categorical slots, stepped per mode.
    ────────────────────────────────────────────────────────── */
 
-@font-face { font-family: "PP Neue Montreal"; src: url("fonts/PPNeueMontreal-Book.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "PP Neue Montreal"; src: url("fonts/PPNeueMontreal-BookItalic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "PP Neue Montreal"; src: url("fonts/PPNeueMontreal-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+/* Fonts are subset to Latin and served as woff2 to keep the first load light on phones. */
+@font-face { font-family: "PP Neue Montreal"; src: url("fonts/PPNeueMontreal-Medium.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
 @font-face { font-family: "PP Neue Montreal"; src: url("fonts/PPNeueMontreal-Semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "PP Neue Montreal"; src: url("fonts/PPNeueMontreal-Extrabold.woff2") format("woff2"); font-weight: 800; font-display: swap; }
 @font-face { font-family: "PP Neue Montreal"; src: url("fonts/PPNeueMontreal-Black.woff2") format("woff2"); font-weight: 900; font-display: swap; }
-@font-face { font-family: "Author"; src: url("fonts/author-semibold.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Author"; src: url("fonts/author-semibold-italic.woff") format("woff"); font-weight: 600; font-style: italic; font-display: swap; }
-@font-face { font-family: "Author"; src: url("fonts/author-italic.woff") format("woff"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "PP Pangram Sans"; src: url("fonts/PPPangramSans-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "PP Pangram Sans"; src: url("fonts/PPPangramSans-Semibold.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Author"; src: url("fonts/author-semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Author"; src: url("fonts/author-semibold-italic.woff2") format("woff2"); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Author"; src: url("fonts/author-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "PP Pangram Sans"; src: url("fonts/PPPangramSans-Medium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "PP Pangram Sans"; src: url("fonts/PPPangramSans-Semibold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "PP Formula Extended"; src: url("fonts/PPFormula-ExtendedMedium.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "PP Formula Extended"; src: url("fonts/PPFormula-ExtendedBold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
   color-scheme: light dark;
@@ -53,6 +54,7 @@
   --display: "PP Neue Montreal", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --text:    "PP Neue Montreal", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --serif:   "Author", Georgia, serif;
+  --brand:   "PP Formula Extended", "PP Neue Montreal", Helvetica, Arial, sans-serif;
   --ui:      "PP Pangram Sans", "PP Neue Montreal", Helvetica, Arial, sans-serif;
 
   --shell: 1120px;
@@ -111,7 +113,7 @@ p { text-wrap: pretty; }
 .swatch--light { background: #ff6a2b; box-shadow: inset -9px 0 0 #1f3fd1; }
 .swatch--dark  { background: #c8f542; box-shadow: inset -9px 0 0 #ff5fa2; }
 .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (max-width: 940px) { .bar-nav { display: none; } .swatches { margin-left: auto; } }
+@media (max-width: 1100px) { .bar-nav { display: none; } .swatches { margin-left: auto; } }
 
 /* ── Hero: the lead color block ─────────────────── */
 .hero { background: var(--lead); color: var(--on-lead); padding-block: clamp(48px, 9vw, 120px) clamp(40px, 6vw, 80px); }
@@ -293,7 +295,7 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 .pair-year { font-family: var(--ui); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
 .pair-names { font-family: var(--display); font-weight: 800; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -0.01em; }
 .pair-names .with { font-family: var(--serif); font-style: italic; font-weight: 400; padding-inline: 0.25em; }
-.pair-genres { display: block; font-family: var(--text); font-weight: 400; font-size: 15px; letter-spacing: 0; margin-top: 4px; }
+.pair-genres { display: block; font-family: var(--text); font-weight: 500; font-size: 15px; letter-spacing: 0; margin-top: 4px; }
 
 /* ── Lifers ─────────────────────────────────────── */
 .lifers { margin-top: 48px; }
@@ -337,6 +339,10 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 }
 .tv[hidden] { display: none; }
 .tv-screen { position: absolute; inset: 0; }
+.tv-poster {
+  position: absolute; inset: 0; background: #050505 center / cover no-repeat;
+  filter: saturate(1.25) contrast(1.08);
+}
 .tv-video {
   position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover;
   opacity: 0; filter: saturate(1.25) contrast(1.08);
@@ -368,10 +374,9 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 }
 .vmc--bar { gap: 8px; color: var(--ink); }
 .vmc--bar .vmc-cube { inline-size: 34px; filter: none; flex: none; }
-.bar-title { display: flex; flex-direction: column; line-height: 1.1; }
-.bar-vmc { font-family: var(--display); font-weight: 900; font-size: 19px; }
-.bar-by { font-family: var(--ui); font-weight: 500; font-size: 13px; color: var(--ink-soft); white-space: normal; }
-@media (max-width: 400px) { .bar-by { font-size: 12px; } }
+.bar-title { display: flex; flex-direction: column; line-height: 1; text-transform: uppercase; font-family: var(--brand); }
+.bar-owner { font-weight: 500; font-size: 11px; letter-spacing: 0.06em; }
+.bar-vmc { font-weight: 700; font-size: clamp(15px, 1.4vw, 18px); letter-spacing: 0.01em; margin-top: 3px; }
 .vmc--bar polygon { stroke: var(--ink); stroke-width: 3; }
 @media (max-width: 480px) { .vmc-word { display: none; } }
 
@@ -390,7 +395,7 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 .tv-artist { font-family: var(--display); font-weight: 900; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.05; }
 .tv-song { font-family: var(--serif); font-weight: 600; font-style: italic; font-size: clamp(16px, 1.6vw, 21px); line-height: 1.2; }
 .tv-stat { font-family: var(--ui); font-weight: 600; font-size: 13px; margin-top: 4px !important; color: #515271; }
-.tv:not(.is-ready) .tv-chyron { visibility: hidden; }
+.tv:not(.has-clip) .tv-chyron { visibility: hidden; }
 
 .tv-bubbles { position: absolute; inset: 0; pointer-events: none; }
 .tv-bubble {
@@ -471,3 +476,32 @@ details.numbers td + td, details.numbers th + th { text-align: right; }
 }
 
 @media (orientation: portrait) and (min-width: 721px) { .tv { block-size: 70svh; } }
+
+/* ── The Sound Bulletin ─────────────────────────── */
+.band--radio { --on-radio: light-dark(#f3f5ff, #0c1610); background: var(--accent); color: var(--on-radio); }
+.band--radio .lede a { text-decoration-color: currentColor; }
+.radio { margin-top: clamp(28px, 4vw, 44px); max-inline-size: 760px; display: grid; gap: 18px; }
+.radio-now p { margin: 0; }
+.radio-date { font-family: var(--display); font-weight: 900; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.05; letter-spacing: -0.02em; }
+.radio-note { margin-top: 6px !important; font-size: 16px; }
+.radio-slot { min-block-size: 60px; display: flex; align-items: center; }
+.radio-slot iframe { border: 0; display: block; inline-size: 100%; block-size: 60px; background: #fff; }
+.radio-play {
+  display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 10px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--on-radio); color: var(--accent); font-family: var(--ui); font-weight: 600; font-size: 15px;
+}
+.radio-play .knob {
+  display: grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 50%;
+  background: var(--accent); color: var(--on-radio); font-size: 11px;
+}
+.radio-episodes { display: flex; flex-wrap: wrap; gap: 6px; }
+.band--radio .year-btn { background: color-mix(in oklab, var(--on-radio) 18%, var(--accent)); color: var(--on-radio); }
+.band--radio .year-btn:hover { background: color-mix(in oklab, var(--on-radio) 32%, var(--accent)); }
+.band--radio .year-btn[aria-pressed="true"] { background: var(--on-radio); color: var(--accent); }
+@media (max-width: 360px) {
+  .bar { gap: 8px; }
+  .vmc--bar { gap: 6px; }
+  .vmc--bar .vmc-cube { inline-size: 28px; }
+  .bar-owner { font-size: 10px; }
+  .bar-vmc { font-size: 13px; }
+}
