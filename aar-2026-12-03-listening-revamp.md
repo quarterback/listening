@@ -100,3 +100,12 @@
 - The section nav hides below 1,100 pixels so the wider lockup fits.
 
 Rechecked all seven screen sizes: nothing runs past the screen edge.
+
+## Follow-up: page title, description and social card (Dec. 4, 2026)
+**Instruction:** "Update the meta and open card ti day ronbronson video music cube, a retrospective on my journey to music and what i've heard along the way"
+
+- Page title, Open Graph title and X title: "Ron Bronson's Video Music Cube."
+- Description everywhere: "A retrospective on my journey to music and what I've heard along the way." (Ron's wording, capitalized.)
+- New 1200x630 social card (docs/og-image.png) replaces the old "Ron's Listening Journey" card, which still showed 468,910 scrobbles. It uses the unchanged cube on the video screen's black, his name and the title in PP Formula Extended and the description in Author. Source: scripts/og-card.html. The image link carries `?v=vmc` so sites that cached the old card fetch the new one.
+- manifest.json name and description updated to match; it still said "468,910 Scrobbles."
+- The hero heading on the page ("Ron's musical retrospective") is unchanged.

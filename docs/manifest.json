@@ -1,9 +1,9 @@
 {
-  "name": "468,910 Scrobbles",
-  "short_name": "Scrobbles",
+  "name": "Ron Bronson's Video Music Cube",
+  "short_name": "Video Music Cube",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0a0a0f",
-  "theme_color": "#0a0a0f",
-  "description": "21 years of listening data."
+  "background_color": "#f3f5ff",
+  "theme_color": "#ff6a2b",
+  "description": "A retrospective on my journey to music and what I've heard along the way."
 }

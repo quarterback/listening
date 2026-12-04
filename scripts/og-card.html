@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face { font-family: Formula; src: url("../docs/fonts/PPFormula-ExtendedBold.woff2"); font-weight: 700; }
+@font-face { font-family: Formula; src: url("../docs/fonts/PPFormula-ExtendedMedium.woff2"); font-weight: 500; }
+@font-face { font-family: Author; src: url("../docs/fonts/author-semibold.woff2"); font-weight: 600; }
+@font-face { font-family: Montreal; src: url("../docs/fonts/PPNeueMontreal-Black.woff2"); font-weight: 900; }
+:root { --lead:#ff6a2b; --on-lead:#12123a; --deep:#1f3fd1; --on-deep:#f3f5ff; }
+html,body { margin:0; }
+body { width:1200px; height:630px; background:#050505; color:#ffffff; display:grid; grid-template-columns: 330px 1fr; align-items:center; gap:56px; padding:0 80px; box-sizing:border-box; overflow:hidden; position:relative; }
+.vmc-cube { width:330px; height:330px; overflow:visible; filter: drop-shadow(10px 10px 0 rgba(255,255,255,.18)); }
+.vmc-top { fill:#ff6a2b; } .vmc-left { fill:var(--deep); } .vmc-right { fill:#fff; }
+polygon { stroke:#050505; stroke-width:2; stroke-linejoin:round; }
+.vmc-l { font-family: Montreal; font-weight:900; font-size:30px; }
+.vmc-on-top { fill:#12123a; } .vmc-on-left { fill:var(--on-deep); } .vmc-on-right { fill:#12123a; }
+.owner { color:#ff6a2b; font-family:Formula; font-weight:500; font-size:30px; letter-spacing:.06em; text-transform:uppercase; margin:0; }
+h1 { font-family:Formula; font-weight:700; font-size:76px; line-height:.95; text-transform:uppercase; margin:14px 0 0; letter-spacing:.005em; }
+p.sub { font-family:Author; font-weight:600; font-size:31px; line-height:1.22; margin:30px 0 0; max-width:620px; }
+.bars { position:absolute; left:0; right:0; bottom:0; height:22px; display:flex; }
+.bars i { flex:1; }
+</style></head><body>
+<svg class="vmc-cube" viewBox="0 0 100 100" aria-hidden="true">
+      <polygon class="vmc-top" points="50,8 86.4,29 50,50 13.6,29"/>
+      <polygon class="vmc-left" points="13.6,29 50,50 50,92 13.6,71"/>
+      <polygon class="vmc-right" points="50,50 86.4,29 86.4,71 50,92"/>
+      <text class="vmc-l vmc-on-top" transform="matrix(0.866 -0.5 0.866 0.5 13.6 29)" x="21" y="30" text-anchor="middle">V</text>
+      <text class="vmc-l vmc-on-left" transform="matrix(0.866 0.5 0 1 13.6 29)" x="21" y="32" text-anchor="middle">M</text>
+      <text class="vmc-l vmc-on-right" transform="matrix(0.866 -0.5 0 1 50 50)" x="21" y="32" text-anchor="middle">C</text>
+    </svg>
+<div><p class="owner">Ron Bronson&rsquo;s</p><h1>Video<br>Music<br>Cube</h1>
+<p class="sub">A retrospective on my journey to music and what I&rsquo;ve heard along the way.</p></div>
+<div class="bars"><i style="background:#ff6a2b"></i><i style="background:#1f3fd1"></i><i style="background:#ffffff"></i><i style="background:#ffd23f"></i><i style="background:#c3123a"></i><i style="background:#ff6a2b"></i></div>
+</body></html>
