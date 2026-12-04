@@ -109,3 +109,10 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 - New 1200x630 social card (docs/og-image.png) replaces the old "Ron's Listening Journey" card, which still showed 468,910 scrobbles. It uses the unchanged cube on the video screen's black, his name and the title in PP Formula Extended and the description in Author. Source: scripts/og-card.html. The image link carries `?v=vmc` so sites that cached the old card fetch the new one.
 - manifest.json name and description updated to match; it still said "468,910 Scrobbles."
 - The hero heading on the page ("Ron's musical retrospective") is unchanged.
+
+## Follow-up: bubbles over the title card, broken quote marks (Dec. 4, 2026)
+**Instruction:** Ron sent a phone screenshot of the video screen, with no message.
+
+- The screenshot showed a fact bubble sitting on top of the title card. Bubbles now measure the title card and the corner logo when they appear and move up or left to stay clear of both. Tested at 375x812, 390x844, 844x390 and 1440x900 across 16 seconds of bubbles: no overlaps.
+- The screenshot also showed song titles opening with a single tick and a gap. Author's curly double quote glyphs draw a single mark; the original font file has the same problem, so the font trimming did not cause it. A small "Author Quotes" face now supplies those two characters from PP Neue Montreal everywhere Author is used: the title card, the standfirst and the chapter ledes.
+- Rechecked all seven screen sizes: nothing runs past the screen edge.

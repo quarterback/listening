@@ -64,9 +64,19 @@
         b.style.insetInlineStart = spot[0];
         b.style.insetBlockStart = spot[1];
         bubbleLayer.appendChild(b);
-        var box = b.getBoundingClientRect(), stage = bubbleLayer.getBoundingClientRect();
+        // Keep the bubble on screen and clear of the title card and the logo.
+        var stage = bubbleLayer.getBoundingClientRect();
+        var box = b.getBoundingClientRect();
         if (box.right > stage.right - 12) b.style.insetInlineStart = Math.max(12, stage.width - box.width - 12) + 'px';
-        if (box.bottom > stage.bottom - 12) b.style.insetBlockStart = Math.max(12, stage.height - box.height - 12) + 'px';
+        var card = tv.querySelector('.tv-chyron').getBoundingClientRect();
+        var floor = card.top - stage.top - 18;          // lowest the bubble's bottom edge may sit
+        box = b.getBoundingClientRect();
+        if (box.bottom - stage.top > floor) b.style.insetBlockStart = Math.max(12, floor - box.height) + 'px';
+        var bug = tv.querySelector('.tv-bug').getBoundingClientRect();
+        box = b.getBoundingClientRect();
+        if (box.right > bug.left - 8 && box.top < bug.bottom + 8 && box.bottom > bug.top) {
+          b.style.insetInlineStart = Math.max(12, bug.left - stage.left - box.width - 16) + 'px';
+        }
         bubbleTimers.push(setTimeout(function () { b.remove(); }, 4200));
       }, 1500 + i * 5200));
     });
