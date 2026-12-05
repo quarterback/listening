@@ -143,3 +143,10 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 - First video: Jan. 21, 2025, Portland, 20 seconds. Compressed from 53 MB to 3.9 MB (720 by 960, H.264, AAC) with its GPS location and other metadata removed. It sits in the reel as a poster frame with a Play label, and the video file loads only on click (shows.js). Playing it pauses the song previews and the radio player.
 - Held back: five new photos (two at Mississippi Studios, two in the room with the striped ceiling, one at what looks like Hill Auditorium). Their files carry no capture dates, so they wait for dates before going into the reel.
 - Rendered at 1440, 390 and 320 wide: no console errors, no horizontal page scroll, video plays on click.
+
+## Follow-up: spring 2026 photos (Dec. 5, 2026)
+**Instruction:** "those are all Spring 2026 photos"
+
+- The five held photos now close the reel under a 2026 marker, after the 2025 video: two in the room with the striped ceiling, two at Mississippi Studios and the orchestra. Alt text dates them spring 2026.
+- Each was resized to 1,280 pixels on its long side (100 to 230 KB) with metadata removed. One phone photo stored its rotation as a tag; it's saved upright.
+- The reel's label for screen readers now reads 2006 to 2026. Rendered at 1440 and 390 wide: no console errors, no horizontal page scroll.
