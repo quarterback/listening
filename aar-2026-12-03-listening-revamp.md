@@ -116,3 +116,9 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 - The screenshot showed a fact bubble sitting on top of the title card. Bubbles now measure the title card and the corner logo when they appear and move up or left to stay clear of both. Tested at 375x812, 390x844, 844x390 and 1440x900 across 16 seconds of bubbles: no overlaps.
 - The screenshot also showed song titles opening with a single tick and a gap. Author's curly double quote glyphs draw a single mark; the original font file has the same problem, so the font trimming did not cause it. A small "Author Quotes" face now supplies those two characters from PP Neue Montreal everywhere Author is used: the title card, the standfirst and the chapter ledes.
 - Rechecked all seven screen sizes: nothing runs past the screen edge.
+
+## Follow-up: favicon (Dec. 5, 2026)
+**Instruction:** "use the vmc logo as the favicon for this site"
+
+- The cube is now the site icon: favicon.ico (16, 32 and 48 pixels), a 32 pixel PNG, a 180 pixel Apple touch icon on the video screen's black, and 192 and 512 pixel icons in manifest.json. All use the Crate colors with the letters set in PP Neue Montreal Black. Source: scripts/favicon.html.
+- Checked the icons side by side at full size and at 16 pixels.
