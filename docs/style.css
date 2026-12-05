@@ -179,27 +179,41 @@ p { text-wrap: pretty; }
 .band a { text-decoration-color: currentColor; }
 .band + .chapter { padding-top: clamp(56px, 8vw, 112px); }
 
-/* ── Shows: photos by year on the video screen's black ── */
+/* ── Shows: one reel in date order, years marked inside it ── */
 .band--shows { background: #050505; color: #f3f5ff; }
-.band--shows .lede { color: #f3f5ff; }
-.show-year { margin-top: clamp(40px, 5vw, 64px); }
-.show-year + .show-year { margin-top: clamp(48px, 7vw, 88px); }
-.show-year-label {
-  margin-block: 0 16px; color: var(--lead);
-  font-family: var(--brand); font-weight: 700; font-size: clamp(34px, 4.6vw, 60px); line-height: 0.9; letter-spacing: -0.01em;
-}
-.filmstrip {
-  list-style: none; margin: 0; display: flex; gap: 12px;
-  padding: 0 max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter))) 12px;
-  overflow-x: auto; scroll-snap-type: x mandatory;
+.band--shows .prose { padding-block: 24px 0; }
+.reel {
+  --reel-h: clamp(320px, 42vw, 560px);
+  list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; display: flex; align-items: stretch; gap: clamp(10px, 1.2vw, 16px);
+  block-size: var(--reel-h);
+  padding: 0 max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter))) 14px;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity;
   scroll-padding-inline: max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter)));
   scrollbar-color: #515271 transparent;
 }
-.filmstrip:focus-visible { outline: 3px solid var(--lead); outline-offset: 4px; }
-.filmstrip li { flex: none; scroll-snap-align: start; }
-.filmstrip img { display: block; block-size: clamp(240px, 32vw, 400px); inline-size: auto; max-inline-size: none; background: #16161f; }
-.show-text { padding-block: 24px 0; }
-.show-text:not(:has(p)) { display: none; }
+.reel:focus-visible { outline: 3px solid var(--lead); outline-offset: 4px; }
+.reel li { flex: none; }
+/* Photos alternate high and low, so the reel reads like stage lights across a room. */
+.reel-shot { display: flex; scroll-snap-align: start; }
+.reel-shot:nth-child(odd of .reel-shot)  { align-items: flex-start; }
+.reel-shot:nth-child(even of .reel-shot) { align-items: flex-end; }
+.reel-shot img { display: block; block-size: 82%; inline-size: auto; max-inline-size: none; background: #16161f; }
+.reel-year { display: flex; align-items: flex-end; scroll-snap-align: start; padding-inline-start: clamp(8px, 2vw, 28px); }
+.reel-year:first-child { padding-inline-start: 0; }
+.reel-year h3 {
+  margin: 0; writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: var(--brand); font-weight: 700; font-size: clamp(48px, 6vw, 92px); line-height: 0.85; letter-spacing: -0.01em;
+  color: var(--lead);
+}
+.reel-play { position: relative; display: block; block-size: 82%; padding: 0; border: 0; background: none; cursor: pointer; }
+.reel-play img { block-size: 100%; inline-size: auto; max-inline-size: none; }
+.reel-play-label {
+  position: absolute; inset-block-end: 14px; inset-inline-start: 14px; padding: 6px 14px;
+  background: var(--lead); color: var(--on-lead); font-family: var(--ui); font-weight: 600; font-size: 15px;
+}
+.reel-play:hover .reel-play-label, .reel-play:focus-visible .reel-play-label { background: #f3f5ff; color: #050505; }
+.reel-play:focus-visible { outline: 3px solid var(--lead); outline-offset: 4px; }
+.reel-clip video { display: block; block-size: 82%; inline-size: auto; background: #050505; }
 .band--shows + .chapter { padding-top: clamp(56px, 8vw, 112px); }
 
 /* ── Records: a row of sleeves ──────────────────── */

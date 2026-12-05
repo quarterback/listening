@@ -133,3 +133,13 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 - Left out: the college tennis photo, and one undated photo with no name in its file name.
 - The section nav now hides below 1,280 pixels, since adding Shows made it run past the swatches between 1,100 and 1,279 pixels.
 - Rendered at 1440, 1280, 1120, 390 and 320 wide, light and dark: no console errors, no horizontal page scroll.
+
+## Follow-up: concert section copy, one reel, first video (Dec. 5, 2026)
+**Instructions:** Ron's copy for the section ("My life in concert form" and two paragraphs), "design a treatment f hte pics/ivodes laid out in a coherent way," "none of your slop words n there," Fiona Apple's date, a confirmation that the Mos Def marquee was right, five more photos and one video.
+
+- Heading and both paragraphs are Ron's, as written. Two changes only: "going to show alone" became "going to shows alone," and his "--" became em dashes to match his intro. "Shows I've seen" and the year-by-year writing slots are gone.
+- The photos now run as one reel in date order. Years appear inside the reel as tall Formula numerals turned on their side, and photos alternate high and low. One sideways scroll covers everything, so videos can sit in the same line.
+- Dates fixed: Fiona Apple at the Boulder Theater is Oct. 24, 2006. Mos Def and Jay Electronica are Saturday, Aug. 22, 2009, per the marquee. Files renamed to match.
+- First video: Jan. 21, 2025, Portland, 20 seconds. Compressed from 53 MB to 3.9 MB (720 by 960, H.264, AAC) with its GPS location and other metadata removed. It sits in the reel as a poster frame with a Play label, and the video file loads only on click (shows.js). Playing it pauses the song previews and the radio player.
+- Held back: five new photos (two at Mississippi Studios, two in the room with the striped ceiling, one at what looks like Hill Auditorium). Their files carry no capture dates, so they wait for dates before going into the reel.
+- Rendered at 1440, 390 and 320 wide: no console errors, no horizontal page scroll, video plays on click.
