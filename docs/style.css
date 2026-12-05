@@ -116,7 +116,7 @@ p { text-wrap: pretty; }
 .swatch--light { background: #ff6a2b; box-shadow: inset -9px 0 0 #1f3fd1; }
 .swatch--dark  { background: #c8f542; box-shadow: inset -9px 0 0 #ff5fa2; }
 .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (max-width: 1100px) { .bar-nav { display: none; } .swatches { margin-left: auto; } }
+@media (max-width: 1279px) { .bar-nav { display: none; } .swatches { margin-left: auto; } }
 
 /* ── Hero: the lead color block ─────────────────── */
 .hero { background: var(--lead); color: var(--on-lead); padding-block: clamp(48px, 9vw, 120px) clamp(40px, 6vw, 80px); }
@@ -178,6 +178,29 @@ p { text-wrap: pretty; }
 .band--lead { background: var(--lead); color: var(--on-lead); }
 .band a { text-decoration-color: currentColor; }
 .band + .chapter { padding-top: clamp(56px, 8vw, 112px); }
+
+/* ── Shows: photos by year on the video screen's black ── */
+.band--shows { background: #050505; color: #f3f5ff; }
+.band--shows .lede { color: #f3f5ff; }
+.show-year { margin-top: clamp(40px, 5vw, 64px); }
+.show-year + .show-year { margin-top: clamp(48px, 7vw, 88px); }
+.show-year-label {
+  margin-block: 0 16px; color: var(--lead);
+  font-family: var(--brand); font-weight: 700; font-size: clamp(34px, 4.6vw, 60px); line-height: 0.9; letter-spacing: -0.01em;
+}
+.filmstrip {
+  list-style: none; margin: 0; display: flex; gap: 12px;
+  padding: 0 max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter))) 12px;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-padding-inline: max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter)));
+  scrollbar-color: #515271 transparent;
+}
+.filmstrip:focus-visible { outline: 3px solid var(--lead); outline-offset: 4px; }
+.filmstrip li { flex: none; scroll-snap-align: start; }
+.filmstrip img { display: block; block-size: clamp(240px, 32vw, 400px); inline-size: auto; max-inline-size: none; background: #16161f; }
+.show-text { padding-block: 24px 0; }
+.show-text:not(:has(p)) { display: none; }
+.band--shows + .chapter { padding-top: clamp(56px, 8vw, 112px); }
 
 /* ── Records: a row of sleeves ──────────────────── */
 .sleeves {

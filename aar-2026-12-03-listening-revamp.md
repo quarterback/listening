@@ -122,3 +122,14 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 
 - The cube is now the site icon: favicon.ico (16, 32 and 48 pixels), a 32 pixel PNG, a 180 pixel Apple touch icon on the video screen's black, and 192 and 512 pixel icons in manifest.json. All use the Crate colors with the letters set in PP Neue Montreal Black. Source: scripts/favicon.html.
 - Checked the icons side by side at full size and at 16 pixels.
+
+## Follow-up: shows chapter (Dec. 5, 2026)
+**Instruction:** "dredging up concert pics and videos to share out ... a concert retrospective somewhere after the beginning or maybe before the intro ... i'd share a bunch of photos and write my own content about it," followed by 20 photos.
+
+- New chapter, "Shows I've seen," right after the intro and before Records, with "Shows" first in the nav. It sits on the video screen's black so it reads as part of the opening and holds its own between the intro and the data chapters.
+- 18 photos from 2006, 2007, 2009, 2012, 2014 and 2016, grouped by year, in date order from Ron's file names. Each year is a sideways strip that snaps photo by photo and scrolls by keyboard. No captions; each photo has alt text naming the artist and date where the file name gave them.
+- Photos copied into docs/shows/ with their metadata stripped (796 KB in all) and lazy loaded.
+- Each year has an empty spot for Ron's writing (an HTML comment marks it), hidden until it holds a paragraph. The section intro spot works the same way.
+- Left out: the college tennis photo, and one undated photo with no name in its file name.
+- The section nav now hides below 1,280 pixels, since adding Shows made it run past the swatches between 1,100 and 1,279 pixels.
+- Rendered at 1440, 1280, 1120, 390 and 320 wide, light and dark: no console errors, no horizontal page scroll.
