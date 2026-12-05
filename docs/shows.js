@@ -12,6 +12,10 @@
       var audio = document.getElementById('global-audio');
       if (audio) audio.pause();
       if (window.vmcPauseRadio) window.vmcPauseRadio();
+      document.querySelectorAll('.reel-clip video').forEach(function (v) { v.pause(); });
+      video.addEventListener('play', function () {
+        document.querySelectorAll('.reel-clip video').forEach(function (v) { if (v !== video) v.pause(); });
+      });
       btn.replaceWith(video);
       video.focus();
     });

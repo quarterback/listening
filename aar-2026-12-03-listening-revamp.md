@@ -150,3 +150,12 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 - The five held photos now close the reel under a 2026 marker, after the 2025 video: two in the room with the striped ceiling, two at Mississippi Studios and the orchestra. Alt text dates them spring 2026.
 - Each was resized to 1,280 pixels on its long side (100 to 230 KB) with metadata removed. One phone photo stored its rotation as a tag; it's saved upright.
 - The reel's label for screen readers now reads 2006 to 2026. Rendered at 1440 and 390 wide: no console errors, no horizontal page scroll.
+
+## Follow-up: fall 2021 shows, more videos (Dec. 5, 2026)
+**Instruction:** Ron sent 11 photos and 12 videos, with no message.
+
+- Dates come from the files. Videos all carried capture dates. One 2021 photo carried its own date; the others were dated by matching them to videos from the same room and by the phone's file numbers, which run in shooting order.
+- Added a 2021 run of 15 items (eight photos, seven videos, Oct. 5 to Nov. 22, 2021), a 2023 run (three videos), a 2024 video and an Oct. 10, 2026, video after the spring 2026 photos. Named only what's written on stage: Quicksand's banner and the Beach Fossils and Wild Nothing tour banner.
+- 12 videos compressed from 1.1 GB of phone files to 33 MB in all (960 pixels on the long side, H.264, AAC), with GPS and other metadata removed. Each loads only when someone presses Play. Starting one now pauses any other clip that's playing.
+- Held back: three photos with no date and no near neighbor in file order (IMG_4215, IMG_0168, IMG_0962).
+- Rendered at 1440 and 390 wide; all 13 videos load and play; no console errors, broken images or horizontal page scroll.
