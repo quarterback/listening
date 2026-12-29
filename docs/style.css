@@ -182,8 +182,7 @@ p { text-wrap: pretty; }
 /* ── Record Club favorites: one ranked strip ── */
 #favorites { padding-top: clamp(40px, 6vw, 72px); }
 .rc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
-.rc-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-family: var(--ui); font-weight: 600; }
-.rc-update { color: var(--ink-soft); }
+.rc-more { font-family: var(--ui); font-weight: 600; }
 .rc-strip {
   list-style: none; margin: 20px 0 0; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
   padding: 10px max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter))) 14px;

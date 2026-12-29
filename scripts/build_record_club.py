@@ -22,7 +22,7 @@ block = f'''<!-- record-club:start (built by scripts/build_record_club.py) -->
 <section class="chapter" id="favorites" aria-labelledby="favorites-title">
   <div class="shell rc-head">
     <h2 id="favorites-title">{e(data["title"])}</h2>
-    <p class="rc-meta"><span class="rc-update">{e(data["update"])}</span> <a class="rc-more" href="{e(data["list"])}">See the list on Record Club</a></p>
+    <a class="rc-more" href="{e(data["list"])}">See the list on Record Club</a>
   </div>
   <ol class="rc-strip" tabindex="0" aria-label="{e(data["title"])}, ranked">
 {chr(10).join(rows)}

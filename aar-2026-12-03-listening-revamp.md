@@ -168,7 +168,7 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 
 ## Record Club favorites strip (Dec. 28, 2026)
 
-- New section, "Favorite albums of 2026," directly under the hero and ahead of the intro, marked "Update 12.28.26" so the latest picks come before the retrospective. It's the ranked strip from the mockup: 25 sleeves in one sideways scroll, each with its rank in PP Formula, linking to its Record Club page, with a link to the full list.
+- New section, "Favorite albums of 2026," directly under the hero and ahead of the intro, so the latest picks come before the retrospective. It's the ranked strip from the mockup: 25 sleeves in one sideways scroll, each with its rank in PP Formula, linking to its Record Club page, with a link to the full list.
 - Built from scripts/record_club_2026.json by scripts/build_record_club.py, which writes the section between record-club markers in index.html. To refresh: edit the JSON and rerun the script.
 - Covers load from Record Club's image server. If one fails, an empty square of the same size takes its place, so the row keeps its shape.
 - Mockup page removed.
