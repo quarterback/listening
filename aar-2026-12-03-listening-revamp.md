@@ -165,3 +165,11 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 - Record Club offers no embed code, widget, oEmbed or public API, so a list on this page has to be built from the list's data.
 - Added an unlinked mockup at docs/mockups/record-club.html (marked noindex) with two layouts for the 25 albums on the "Favorite albums of 2026" Record Club list: one ranked strip of sleeves, and a top five with the rest as a numbered index. Covers load from Record Club's image server in the browser, and each album links to its Record Club page.
 - Nothing on the main page changed. The mockup comes out once a layout is picked.
+
+## Record Club favorites strip (Dec. 28, 2026)
+
+- New section, "Favorite albums of 2026," directly under the hero and ahead of the intro, marked "Update 12.28.26" so the latest picks come before the retrospective. It's the ranked strip from the mockup: 25 sleeves in one sideways scroll, each with its rank in PP Formula, linking to its Record Club page, with a link to the full list.
+- Built from scripts/record_club_2026.json by scripts/build_record_club.py, which writes the section between record-club markers in index.html. To refresh: edit the JSON and rerun the script.
+- Covers load from Record Club's image server. If one fails, an empty square of the same size takes its place, so the row keeps its shape.
+- Mockup page removed.
+- Rendered at 1440 and 390 wide, light and dark: no console errors, no horizontal page scroll.

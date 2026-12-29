@@ -179,6 +179,23 @@ p { text-wrap: pretty; }
 .band a { text-decoration-color: currentColor; }
 .band + .chapter { padding-top: clamp(56px, 8vw, 112px); }
 
+/* ── Record Club favorites: one ranked strip ── */
+#favorites { padding-top: clamp(40px, 6vw, 72px); }
+.rc-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.rc-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-family: var(--ui); font-weight: 600; }
+.rc-update { color: var(--ink-soft); }
+.rc-strip {
+  list-style: none; margin: 20px 0 0; display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 10px max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter))) 14px;
+  scroll-padding-inline: max(var(--gutter), calc((100% - var(--shell)) / 2 + var(--gutter)));
+}
+.rc-strip:focus-visible { outline: 3px solid var(--lead); outline-offset: 4px; }
+.rc-a { flex: none; inline-size: clamp(170px, 22vw, 240px); scroll-snap-align: start; }
+.rc-a a { display: grid; color: inherit; text-decoration: none; }
+.rc-a a:hover .sleeve-artist, .rc-a a:focus-visible .sleeve-artist { text-decoration: underline; }
+.rc-a .rc-n { font-family: var(--brand); font-weight: 700; font-size: clamp(40px, 5vw, 64px); line-height: .85; color: var(--lead); margin-bottom: 8px; }
+.rc-a img, .rc-a .blank { display: block; inline-size: 100%; aspect-ratio: 1; object-fit: cover; background: var(--bg-deeper); }
+
 /* ── Shows: one reel in date order, years marked inside it ── */
 .band--shows { background: #050505; color: #f3f5ff; }
 .band--shows .prose { padding-block: 24px 0; }
