@@ -159,3 +159,9 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 - 12 videos compressed from 1.1 GB of phone files to 33 MB in all (960 pixels on the long side, H.264, AAC), with GPS and other metadata removed. Each loads only when someone presses Play. Starting one now pauses any other clip that's playing.
 - Held back: three photos with no date and no near neighbor in file order (IMG_4215, IMG_0168, IMG_0962).
 - Rendered at 1440 and 390 wide; all 13 videos load and play; no console errors, broken images or horizontal page scroll.
+
+## Mockup: Record Club favorites (Dec. 28, 2026)
+
+- Record Club offers no embed code, widget, oEmbed or public API, so a list on this page has to be built from the list's data.
+- Added an unlinked mockup at docs/mockups/record-club.html (marked noindex) with two layouts for the 25 albums on the "Favorite albums of 2026" Record Club list: one ranked strip of sleeves, and a top five with the rest as a numbered index. Covers load from Record Club's image server in the browser, and each album links to its Record Club page.
+- Nothing on the main page changed. The mockup comes out once a layout is picked.
