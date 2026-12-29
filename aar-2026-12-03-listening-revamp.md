@@ -173,3 +173,9 @@ Rechecked all seven screen sizes: nothing runs past the screen edge.
 - Covers load from Record Club's image server. If one fails, an empty square of the same size takes its place, so the row keeps its shape.
 - Mockup page removed.
 - Rendered at 1440 and 390 wide, light and dark: no console errors, no horizontal page scroll.
+
+## Record Club favorites refresh (Dec. 29, 2026)
+
+- The "Favorite albums of 2026" strip now matches the Record Club list as updated Dec. 29: 32 albums, up from 25.
+- Seven albums are new to the strip: Ulrika Spacek, "EXPO" (3); Yaya Bey, "Fidelity" (6); Nsqk, "mosca" (21); Cinder Well, "A Blooming Body" (22); Dahi, "Black Boy (Alternative)" (25); Rosa Faenskap, "Ingenting Forblir" (27); Space Afrika, "Quiet Storm" (28). None were removed. The other 25 were renumbered to the list's new order.
+- Order, slugs and cover ids were read from the list page in a browser. Record Club blocks plain fetches, so a refresh needs a real browser session: read each list item's album link and cover image address, then edit scripts/record_club_2026.json and rerun scripts/build_record_club.py.
